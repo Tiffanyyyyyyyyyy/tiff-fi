@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>tiff.fi — under construction</title>
+<meta name="description" content="tiff.fi is under construction. You're the PO now.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap">
+<style>
+  :root{
+    --bg:#05050a; --fg:#e9e6f2; --dim:#8a86a0;
+    --ok:#7cffb2; --no:#ff5c7a; --warn:#ffd166; --glow:#9db4ff; --card:#0e0d18; --line:#2a2740;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:var(--bg);color:var(--fg);overflow:hidden}
+  body{font-family:'VT323',ui-monospace,monospace;font-size:22px;line-height:1.25;
+       -webkit-font-smoothing:none;user-select:none;-webkit-user-select:none}
+  #stars{position:fixed;inset:0;width:100%;height:100%;z-index:0;image-rendering:pixelated}
+  .screen{position:fixed;inset:0;z-index:1;display:none;flex-direction:column;align-items:center;
+          justify-content:center;padding:24px;text-align:center}
+  .screen.on{display:flex}
+  .px{font-family:'Press Start 2P',monospace;letter-spacing:.02em}
+  h1{font-size:clamp(14px,3.6vw,22px);line-height:1.7;margin-bottom:18px;text-shadow:0 0 12px var(--glow)}
+  .sub{color:var(--dim);font-size:24px;max-width:420px;margin-bottom:30px}
+  .btn{font-family:'Press Start 2P',monospace;font-size:12px;color:var(--bg);background:var(--fg);text-decoration:none;
+       border:0;padding:16px 20px;cursor:pointer;box-shadow:4px 4px 0 var(--glow);transition:transform .08s,box-shadow .08s}
+  .btn:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--glow)}
+  .btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--glow)}
+  .btn.ghost{background:transparent;color:var(--fg);border:2px solid var(--fg);box-shadow:none}
+  .blink{animation:blink 1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+  #intro{cursor:pointer}
+  .tap{margin-top:16px;color:var(--dim);font-size:18px}
+
+  /* game */
+  #game{background:radial-gradient(circle at 50% 50%,var(--tint,transparent),transparent 65%)}
+  #hud{position:absolute;top:max(18px,env(safe-area-inset-top));left:0;right:0;display:flex;
+       justify-content:space-between;align-items:center;padding:0 20px;font-size:11px;gap:10px}
+  #countdown.late{color:var(--no)} #countdown.tmrw{color:var(--warn)}
+  #streak{color:var(--warn);min-width:60px;text-align:center;transition:transform .15s}
+  #streak.pop{transform:scale(1.4)}
+  #bar{position:absolute;top:calc(max(18px,env(safe-area-inset-top)) + 24px);left:20px;right:20px;height:6px;background:var(--line)}
+  #bar i{display:block;height:100%;width:100%;background:var(--ok);transition:width .4s steps(8),background .3s}
+  #deck{position:relative;width:min(340px,82vw);height:min(400px,52vh)}
+  .card{position:absolute;inset:0;background:var(--card);border:2px solid var(--line);padding:24px 22px;
+        display:flex;flex-direction:column;justify-content:space-between;text-align:left;
+        touch-action:none;cursor:grab;box-shadow:8px 8px 0 #000;will-change:transform}
+  .card.enter{animation:enter .22s ease-out}
+  @keyframes enter{from{transform:scale(.94) translateY(14px);opacity:.5}}
+  .card.back{transform:scale(.94) translateY(14px);opacity:.5;pointer-events:none}
+  .card.twist{border-color:var(--warn)}
+  .card:active{cursor:grabbing}
+  .who{font-size:10px;color:var(--glow)}
+  .card.twist .who{color:var(--warn)}
+  .req{font-size:34px;line-height:1.1}
+  .cost{font-size:11px;color:var(--dim)}
+  .stamp{position:absolute;top:26px;font-family:'Press Start 2P';font-size:18px;padding:8px 10px;
+         border:3px solid;opacity:0;pointer-events:none}
+  .stamp.ship{right:16px;color:var(--ok);transform:rotate(12deg)}
+  .stamp.cut{left:16px;color:var(--no);transform:rotate(-12deg)}
+  #timer{width:min(340px,82vw);height:4px;background:var(--line);margin-top:14px}
+  #timer i{display:block;height:100%;width:100%;background:var(--fg)}
+  #timer.hurry i{background:var(--no)}
+  #reaction{min-height:54px;margin-top:16px;max-width:360px;font-size:24px}
+  #reaction.good{color:var(--ok)} #reaction.bad{color:var(--no)}
+  #controls{display:flex;gap:28px;margin-top:6px}
+  .round{width:64px;height:64px;font-family:'Press Start 2P';font-size:18px;background:transparent;border:2px solid;cursor:pointer}
+  #no{color:var(--no)} #yes{color:var(--ok)}
+  .round:active{transform:scale(.92)}
+  .hint{position:absolute;bottom:max(14px,env(safe-area-inset-bottom));font-size:18px;color:var(--dim)}
+  #game.shake{animation:shake .25s}
+  @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  .spark{position:fixed;left:50%;top:45%;width:6px;height:6px;z-index:5;pointer-events:none;animation:spark .6s ease-out forwards}
+  @keyframes spark{to{transform:translate(var(--dx),var(--dy));opacity:0}}
+
+  /* verdict */
+  #stats{color:var(--dim);margin-bottom:22px;max-width:380px}
+  .browser{width:min(380px,86vw);border:2px solid var(--line);background:#0b0a14;margin-bottom:22px;text-align:left}
+  .chrome{display:flex;gap:6px;align-items:center;padding:8px;border-bottom:2px solid var(--line);font-size:16px;color:var(--dim)}
+  .chrome b{width:8px;height:8px;background:var(--line);display:inline-block}
+  .site{position:relative;height:220px;overflow:hidden;padding:14px;display:flex;flex-direction:column;gap:7px}
+  .site > *{opacity:0;transform:translateY(6px);transition:opacity .3s,transform .3s}
+  .site > .in{opacity:1;transform:none}
+  .w-title{font-family:'Press Start 2P';font-size:12px}
+  .w-line{height:8px;background:var(--line);width:80%}
+  .w-line.s{width:55%}
+  .w-tag{font-size:16px;color:var(--dim)}
+  .site.aurora{background:linear-gradient(120deg,#0b0a14,#1b3b5a,#3a1b5a,#0b0a14);background-size:300% 300%;animation:aur 6s ease infinite}
+  @keyframes aur{50%{background-position:100% 50%}}
+  .site.y2k .w-title{background:linear-gradient(#fff,#9aa,#fff,#778);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:14px}
+  .site.big .w-title{font-size:18px} .site.big .w-line{height:12px}
+  .site.pixel{image-rendering:pixelated;filter:contrast(1.3)}
+  .w-ticker{font-size:16px;color:var(--warn);white-space:nowrap}
+  .w-orrery{position:absolute;right:16px;top:44px;width:70px;height:70px;border:1px dashed var(--glow);border-radius:50%}
+  .w-orrery::after{content:"";position:absolute;width:10px;height:10px;background:var(--glow);top:-5px;left:30px;animation:spin 3s linear infinite;transform-origin:5px 40px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .w-row{display:flex;gap:6px;flex-wrap:wrap}
+  .w-btn{font-size:16px;border:1px solid var(--fg);padding:1px 7px}
+  .w-btn.solid{background:var(--fg);color:var(--bg)}
+  .w-cookie{position:absolute;left:0;right:0;bottom:0;background:var(--fg);color:#111;font-size:15px;padding:5px 10px}
+  .w-popup{position:absolute;left:18%;right:18%;top:30%;background:var(--fg);color:#111;font-size:16px;padding:10px;text-align:center;box-shadow:4px 4px 0 #000}
+  .w-chat{position:absolute;right:10px;bottom:34px;background:var(--glow);color:#111;font-size:15px;padding:4px 8px}
+  .w-badge{position:absolute;right:10px;top:10px;font-size:15px;color:var(--ok)}
+  .w-note{font-size:15px}
+  .w-empty{margin:auto;color:var(--dim);text-align:center}
+  .w-bug{position:absolute;font-size:16px;color:var(--no)}
+  #end-actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+  #verdict{overflow-y:auto;justify-content:safe center}
+  #verdict h1{margin-bottom:8px} #stats{margin-bottom:16px}
+  #mbox{margin-top:22px;width:min(380px,86vw);border:2px dashed var(--warn);padding:18px 16px 14px;background:rgba(255,209,102,.05)}
+  .mtitle{font-size:11px;line-height:1.7;color:var(--warn);margin-bottom:6px}
+  .msub{color:var(--dim);margin-bottom:14px}
+  .maddr{margin-top:12px;font-size:18px;color:var(--dim);user-select:text;-webkit-user-select:text}
+  @media (max-height:760px){.site{height:160px}}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+
+<section id="intro" class="screen on">
+  <h1 class="px">tiff.fi is under<br>construction<span class="blink">_</span></h1>
+  <p class="sub">You're the PO now. 8 requests. 6 seconds each. Silence counts as yes.</p>
+  <button class="btn" id="start">Start sprint →</button>
+  <p class="tap">or tap anywhere</p>
+</section>
+
+<section id="game" class="screen">
+  <div id="hud" class="px"><span id="countdown"></span><span id="streak"></span><span id="counter"></span></div>
+  <div id="bar"><i></i></div>
+  <div id="deck"></div>
+  <div id="timer"><i></i></div>
+  <div id="reaction"></div>
+  <div id="controls">
+    <button class="round" id="no" aria-label="Reject">✗</button>
+    <button class="round" id="yes" aria-label="Approve">✓</button>
+  </div>
+  <div class="hint">swipe → ship · ← cut · arrow keys work</div>
+</section>
+
+<section id="verdict" class="screen">
+  <h1 class="px" id="vtitle"></h1>
+  <p id="stats"></p>
+  <div id="end-actions">
+    <button class="btn ghost" id="again">New sprint</button>
+    <a class="btn ghost" id="cv" href="#" target="_blank" rel="noopener">CV →</a>
+  </div>
+</section>
+
+<script>
+/* ================= EDIT ME ================= */
+const EMAIL        = "hello@tiff.fi";                           // ← your inbox
+const LINKEDIN_URL = "https://www.linkedin.com/in/tiffany-hy-wong/"; // ← your LinkedIn
+const BUDGET      = 10;    // days until launch
+const SECONDS     = 6;     // per card; time out = auto-approve
+const DECK_MIX    = {law:1, win:2, trap:3, taste:1};   // + 1 twist = 8 cards
+
+/* kind: law (must approve) · win (should approve) · trap (should cut) · taste (either) · twist (either, changes rules)
+   ui: html added to the mock site if approved · cls: class added to the mock site */
+const POOL = [
+  // ---- law ----
+  {kind:"law", who:"Legal", req:"“Cookie banner”", days:1, ui:`<div class="w-cookie">We use cookies. Accept ✓</div>`,
+   yes:"Legal nods once. High praise.", no:"Legal has booked a “quick sync”."},
+  {kind:"law", who:"Compliance", req:"“Accessibility pass”", days:1, ui:`<div class="w-note">♿ AA compliant</div>`,
+   yes:"Screen readers rejoice.", no:"An audit has entered the chat."},
+  {kind:"law", who:"Legal", req:"“Privacy policy link”", days:.5, ui:`<div class="w-note">Privacy · Terms</div>`,
+   yes:"Footer of champions.", no:"GDPR sends its regards."},
+  {kind:"law", who:"Security", req:"“Turn on HTTPS”", days:.5, ui:`<div class="w-badge">🔒</div>`,
+   yes:"Padlock acquired.", no:"Chrome now calls you “Not secure”."},
+  // ---- win ----
+  {kind:"win", who:"Tiff", req:"“Add a Message me button”", days:.5, ui:`<div class="w-row"><span class="w-btn solid">Message me</span></div>`,
+   yes:"Smallest feature. Biggest ROI.", no:"Bold. Now nobody can reach you."},
+  {kind:"win", who:"User research", req:"“Put the CV one tap away”", days:1, ui:`<div class="w-row"><span class="w-btn">CV</span></div>`,
+   yes:"Recruiters find it in one tap.", no:"Users scroll. And scroll. And leave."},
+  {kind:"win", who:"Mum", req:"“Bigger font please”", days:.5, cls:"big",
+   yes:"Mum shares it in the family chat.", no:"Mum calls. Twice."},
+  {kind:"win", who:"Analytics", req:"“Load in under 1 second”", days:1, ui:`<div class="w-note">⚡ 0.8s</div>`,
+   yes:"Lighthouse: 100.", no:"Visitors bounce at 3s. Bye."},
+  {kind:"win", who:"Recruiter", req:"“One-line bio up top”", days:.5, ui:`<div class="w-tag">PO · founder · Dubai ⇄ London</div>`,
+   yes:"Now people know who you are.", no:"Mysterious. Unhireable."},
+  {kind:"win", who:"Tiff", req:"“Make it work on mobile”", days:1, ui:`<div class="w-note">📱 responsive</div>`,
+   yes:"Thumbs approve.", no:"Desktop only. It's 2006 again."},
+  // ---- trap ----
+  {kind:"trap", who:"Designer", req:"“Fluid-sim aurora intro”", days:4, cls:"aurora",
+   yes:"Engineering cries quietly.", no:"Designer is updating their portfolio."},
+  {kind:"trap", who:"Investor", req:"“Add a token”", days:5, ui:`<div class="w-ticker">$TIFF ▲ 420.69% · $TIFF ▲ 420.69%</div>`,
+   yes:"Whitepaper incoming. So are the lawyers.", no:"Investor says “let's stay close”."},
+  {kind:"trap", who:"Tiff at 2am", req:"“3D orrery you can play”", days:6, ui:`<div class="w-orrery"></div>`,
+   yes:"2am Tiff thanks you. 9am Tiff does not.", no:"Moved to the “someday” column."},
+  {kind:"trap", who:"Engineer", req:"“Rewrite it in Rust”", days:8, ui:`<div class="w-note" style="color:#f7a072">🦀 v0.0.1-alpha</div>`,
+   yes:"Blazingly fast. Arriving Q3.", no:"Engineer opens a Hacker News tab."},
+  {kind:"trap", who:"Growth", req:"“Newsletter popup on load”", days:2, ui:`<div class="w-popup">WAIT! Don't go! Subscribe?</div>`,
+   yes:"Bounce rate up 300%.", no:"Growth sulks in Notion."},
+  {kind:"trap", who:"Marketing", req:"“Autoplay music”", days:1, ui:`<div class="w-note">♪ now playing (loud)</div>`,
+   yes:"Every visitor hits mute. Then leaves.", no:"Silence. Beautiful silence."},
+  {kind:"trap", who:"Hype guy", req:"“Add an AI chatbot”", days:4, ui:`<div class="w-chat">Hi! Tiff was born in 1802.</div>`,
+   yes:"It's hallucinating your CV.", no:"Bold, for an AI founder."},
+  {kind:"trap", who:"Advisor", req:"“Make it a metaverse”", days:7, ui:`<div class="w-note">🥽 enter world (0 online)</div>`,
+   yes:"Population: you.", no:"Advisor pivots to the next thing."},
+  {kind:"trap", who:"Designer", req:"“Custom planet cursor”", days:2, ui:`<div class="w-note">🪐 cursor (can't click)</div>`,
+   yes:"Nobody can click anything.", no:"Arrow cursor. Boring. Correct."},
+  {kind:"trap", who:"Tiff", req:"“Dark mode AND darker mode”", days:3, ui:`<div class="w-note">◐ ◑ ●</div>`,
+   yes:"Nobody can see anything now.", no:"One dark mode is plenty."},
+  // ---- taste ----
+  {kind:"taste", who:"Tiff", req:"“Make it Y2K”", days:2, cls:"y2k",
+   yes:"Chrome gradients deployed. No regrets.", no:"Minimalism wins. For now."},
+  {kind:"taste", who:"Friend", req:"“Add a guestbook”", days:2, ui:`<div class="w-note">✎ guestbook (3 bots, 1 mum)</div>`,
+   yes:"Signed by 3 bots and your mum.", no:"1999 weeps softly."},
+  {kind:"taste", who:"Tiff", req:"“Hide an easter egg”", days:1, ui:`<div class="w-note" style="opacity:.3">🥚</div>`,
+   yes:"Someone will find it in 2031.", no:"No eggs. Very serious website."},
+  {kind:"taste", who:"Tiff", req:"“Pixel art everything”", days:2, cls:"pixel",
+   yes:"Every pixel intentional.", no:"Smooth gradients survive."},
+  {kind:"taste", who:"Your body", req:"“Take the weekend off”", days:2,
+   yes:"Best decision of the sprint.", no:"Coffee #4. Eyes twitch."},
+  // ---- twist ----
+  {kind:"twist", fx:"tomorrow", who:"CEO", req:"“Launch tomorrow”", label:"Launch → tomorrow",
+   yes:"Launch date: tomorrow. Godspeed.", no:"You said no to the CEO. Respect."},
+  {kind:"twist", fx:"double", who:"Board", req:"“Double scope, same deadline”", label:"Every card costs ×2",
+   yes:"Everything now costs double.", no:"The board writes this down."},
+  {kind:"twist", fx:"extend", who:"Investor", req:"“Take an extra week, do it right”", label:"+7 days budget",
+   yes:"Rare. Cherish this investor.", no:"You turned down free time?"},
+];
+
+/* ================= game ================= */
+const $ = s => document.querySelector(s);
+const show = id => document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === id));
+const shuffle = a => { a=[...a]; for(let k=a.length-1;k>0;k--){const j=Math.random()*(k+1)|0;[a[k],a[j]]=[a[j],a[k]];} return a; };
+const fmt = n => Number.isInteger(n) ? n : n.toFixed(1);
+const buzz = ms => { try{ navigator.vibrate && navigator.vibrate(ms); }catch(e){} };
+$("#cv").href = LINKEDIN_URL;
+
+let deck, i, used, budget, mult, approved, correct, streak, best, tomorrow, bugs, timeouts, cutLaw, busy, timerId, lastTitle;
+
+function newDeck(){
+  let d=[];
+  for(const [kind,n] of Object.entries(DECK_MIX)) d.push(...shuffle(POOL.filter(c=>c.kind===kind)).slice(0,n));
+  d=shuffle(d);
+  const twist=shuffle(POOL.filter(c=>c.kind==="twist"))[0];
+  d.splice(3+(Math.random()*3|0),0,twist);       // twist lands at card 4–6
+  return d;
+}
+
+function start(){
+  deck=newDeck(); i=0; used=0; budget=BUDGET; mult=1; approved=[]; correct=0; streak=0; best=0;
+  tomorrow=false; bugs=0; timeouts=0; cutLaw=false; busy=false;
+  $("#reaction").textContent=""; $("#reaction").className="";
+  show("game"); hud(); renderDeck();
+}
+
+function hud(){
+  const c=$("#countdown"), left=budget-used, bar=$("#bar i");
+  c.className="";
+  if(tomorrow){ c.textContent="LAUNCH: TOMORROW"; c.classList.add("tmrw"); bar.style.width="3%"; bar.style.background="var(--warn)"; }
+  else if(left<0){ c.textContent=`${fmt(-left)} DAYS LATE`; c.classList.add("late"); bar.style.width="100%"; bar.style.background="var(--no)"; }
+  else { c.textContent=`${fmt(left)} DAYS LEFT`; bar.style.width=Math.min(100,left/budget*100)+"%"; bar.style.background="var(--ok)"; }
+  if(mult>1) c.textContent+=" ×2";
+  $("#counter").textContent=`${Math.min(i+1,deck.length)}/${deck.length}`;
+  const s=$("#streak"); s.textContent = streak>=2 ? `🔥${streak}` : "";
+  s.classList.remove("pop"); void s.offsetWidth; if(streak>=2) s.classList.add("pop");
+}
+
+function cardEl(c, back){
+  const el=document.createElement("div");
+  el.className="card"+(back?" back":" enter")+(c.kind==="twist"?" twist":"");
+  const cost = c.kind==="twist" ? c.label : `+${fmt(c.days*mult)} days`;
+  el.innerHTML=`<div class="who px">${c.kind==="twist"?"⚠ ":""}${c.who}</div><div class="req">${c.req}</div>
+    <div class="cost px">${cost}</div><div class="stamp ship">SHIPPED</div><div class="stamp cut">CUT</div>`;
+  return el;
+}
+
+function renderDeck(){
+  const d=$("#deck"); d.innerHTML="";
+  if(deck[i+1]) d.appendChild(cardEl(deck[i+1],true));
+  if(deck[i]){ const top=cardEl(deck[i]); d.appendChild(top); drag(top); startTimer(); }
+}
+
+function startTimer(){
+  clearTimeout(timerId);
+  const t=$("#timer"), bar=$("#timer i");
+  t.classList.remove("hurry"); bar.style.transition="none"; bar.style.width="100%"; void bar.offsetWidth;
+  bar.style.transition=`width ${SECONDS}s linear`; bar.style.width="0%";
+  timerId=setTimeout(()=>decide(true,true), SECONDS*1000);
+  setTimeout(()=>t.classList.add("hurry"), SECONDS*650);
+}
+
+function drag(el){
+  let x0=0, dx=0, on=false;
+  const ship=el.querySelector(".ship"), cut=el.querySelector(".cut"), game=$("#game");
+  el.addEventListener("pointerdown",e=>{ if(busy) return; on=true; x0=e.clientX; dx=0; el.setPointerCapture(e.pointerId); el.style.transition="none"; });
+  el.addEventListener("pointermove",e=>{ if(!on||busy) return; dx=e.clientX-x0;
+    const k=Math.min(1,Math.abs(dx)/120);
+    el.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`;
+    ship.style.opacity=dx>0?k:0; cut.style.opacity=dx<0?k:0;
+    game.style.setProperty("--tint", dx>0?`rgba(124,255,178,${k*.2})`:`rgba(255,92,122,${k*.2})`); });
+  const end=()=>{ if(!on) return; on=false; game.style.setProperty("--tint","transparent");
+    if(busy) return;
+    if(dx>90) decide(true); else if(dx<-90) decide(false);
+    else { el.style.transition="transform .2s"; el.style.transform=""; ship.style.opacity=0; cut.style.opacity=0; } };
+  el.addEventListener("pointerup",end); el.addEventListener("pointercancel",end);
+}
+
+function decide(yes, timedOut=false){
+  if(busy || i>=deck.length) return; busy=true; clearTimeout(timerId);
+  const c=deck[i], el=$("#deck .card:not(.back)"), cost=(c.days||0)*mult;
+  $("#game").style.setProperty("--tint","transparent");
+  el.querySelector(yes?".ship":".cut").style.opacity=1;
+  el.style.transition="transform .3s ease-in";
+  el.style.transform=`translateX(${yes?150:-150}vw) rotate(${yes?30:-30}deg)`;
+
+  let line = yes ? c.yes : c.no;
+  if(yes){
+    approved.push(c);
+    if(c.fx==="tomorrow") tomorrow=true;
+    else if(c.fx==="double") mult=2;
+    else if(c.fx==="extend") budget+=7;
+    else if(tomorrow && cost>0){ bugs++; line="Shipped tonight. With bugs."; }
+    else used+=cost;
+  } else if(c.kind==="law") cutLaw=true;
+
+  const good = c.kind==="taste" || c.kind==="twist" || ((c.kind==="law"||c.kind==="win")===yes);
+  if(good){ correct++; streak++; best=Math.max(best,streak); } else streak=0;
+  if(timedOut){ timeouts++; line="No answer = yes. That's how scope creeps."; }
+
+  const r=$("#reaction"); r.textContent=line; r.className=good?"good":"bad";
+  if(yes) burst(good?"var(--ok)":"var(--warn)");
+  if(!good){ const g=$("#game"); g.classList.remove("shake"); void g.offsetWidth; g.classList.add("shake"); buzz([20,40,20]); } else buzz(12);
+
+  i++; hud();
+  setTimeout(()=>{ busy=false; if(i>=deck.length){ $("#deck").innerHTML=""; setTimeout(verdict,500); } else renderDeck(); }, 320);
+}
+
+function burst(color){
+  for(let k=0;k<14;k++){
+    const s=document.createElement("i"); s.className="spark"; s.style.background=color;
+    const a=Math.random()*6.28, d=60+Math.random()*90;
+    s.style.setProperty("--dx",`${Math.cos(a)*d}px`); s.style.setProperty("--dy",`${Math.sin(a)*d}px`);
+    document.body.appendChild(s); setTimeout(()=>s.remove(),650);
+  }
+}
+
+function verdict(){
+  const n=deck.length, real=deck.filter(c=>c.kind!=="twist");
+  let title, sub;
+  if(real.every(c=>approved.includes(c))){ title="Congrats, you built my original spec."; sub="That's why this page exists."; }
+  else if(cutLaw){ title="Compliance would like a word."; sub="Never cut the legal card. Ask me how I know."; }
+  else if(timeouts>=2){ title="Silence is a yes."; sub=`${timeouts} requests shipped because nobody said no. Textbook scope creep.`; }
+  else if(tomorrow && bugs>0){ title="Launched on time."; sub=`Bug count: ${bugs}. Hotfixing forever.`; }
+  else if(used>budget){ const w=Math.ceil((used-budget)/7); title="Scope crept."; sub=`Site delayed ${w} more week${w>1?"s":""}.`; }
+  else if(correct>=n-1){ title="You'd make a ruthless PO."; sub="Takes one to know one."; }
+  else { title="Shipped. Slightly chaotic."; sub="Very relatable."; }
+  lastTitle=title;
+
+  $("#vtitle").textContent=title;
+  $("#stats").innerHTML=`${sub}<br>${correct}/${n} good calls · best streak ${best} · ${tomorrow?"launched tomorrow":fmt(used)+"/"+budget+" days"}`;
+  show("verdict");
+}
+
+function buildSite(){
+  const s=$("#site"); s.className="site"; s.innerHTML="";
+  const real=approved.filter(c=>c.kind!=="twist");
+  real.forEach(c=>c.cls && s.classList.add(c.cls));
+  const parts=["<div class=\"w-title\">TIFF.FI</div>","<div class=\"w-line\"></div>","<div class=\"w-line s\"></div>"];
+  real.forEach(c=>c.ui && parts.push(c.ui));
+  for(let b=0;b<bugs;b++) parts.push(`<div class="w-bug" style="left:${8+Math.random()*80}%;top:${15+Math.random()*60}%">✱</div>`);
+  if(!real.length) parts.splice(0,parts.length,"<div class=\"w-empty\">Nothing shipped.<br>Very focused. Very empty.</div>");
+  s.innerHTML=parts.join("");
+  [...s.children].forEach((el,k)=>setTimeout(()=>el.classList.add("in"),250+k*160));
+}
+
+/* ================= input ================= */
+$("#intro").onclick=start;
+$("#again").onclick=start;
+$("#yes").onclick=()=>decide(true);
+$("#no").onclick=()=>decide(false);
+addEventListener("keydown",e=>{
+  if($("#intro").classList.contains("on") && (e.key==="Enter"||e.key===" ")) start();
+  if(!$("#game").classList.contains("on")) return;
+  if(e.key==="ArrowRight") decide(true);
+  if(e.key==="ArrowLeft") decide(false);
+});
+
+/* ================= pixel starfield ================= */
+const cv=$("#stars"), ctx=cv.getContext("2d"); let stars=[];
+function size(){ cv.width=Math.ceil(innerWidth/3); cv.height=Math.ceil(innerHeight/3);
+  stars=Array.from({length:Math.floor(cv.width*cv.height/220)},()=>({x:Math.random()*cv.width|0,y:Math.random()*cv.height|0,p:Math.random()*6.28,s:.5+Math.random()*2})); }
+function tick(t){ ctx.fillStyle="#05050a"; ctx.fillRect(0,0,cv.width,cv.height);
+  for(const st of stars){ const a=.35+.65*Math.abs(Math.sin(st.p+t/1000*st.s)); ctx.fillStyle=`rgba(233,230,242,${a})`; ctx.fillRect(st.x,st.y,1,1); }
+  requestAnimationFrame(tick); }
+addEventListener("resize",size); size(); requestAnimationFrame(tick);
+</script>
+</body>
+</html>
