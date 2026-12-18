@@ -7,7 +7,7 @@ const wide=[[.826,.455,131],[.47,.285,82],[.519,.708,45],[.691,.129,39],[.941,.7
 const narrow=[[.691,.598,110],[.203,.403,68],[.182,.697,36],[.806,.371,34],[.437,.741,25]]
 export function layout(frame,index,magnitude=1){
  const {portrait,w,h,unit}=frame,slots=portrait?narrow:wide
- const [x,y,r]=slots[index]||[.34+.07*(index-5),.83,26]
+ const [x,y,r]=slots[index<2?1-index:index]||[.34+.07*(index-5),.83,26]
  return {x:x*w,y:y*h,r:r*unit*magnitude}
 }
 function placeHand(scene,pose){
@@ -50,7 +50,7 @@ export class Orbit{
      ctx.restore()
    }
  }
- draw(scene,clock,incoming,chosen=-1,trip=0,reduced=false,terrain){
+ draw(scene,clock,incoming,chosen=-1,trip=0,reduced=false,terrain,beforeHand){
    const {ctx,frame,config}=scene,{w,h,unit,portrait}=frame
    const state=shot(frame,1,clock,config,scene.pointer)
    const target=this.planets[chosen]
@@ -97,6 +97,7 @@ export class Orbit{
      }
    }
    if(earth&&terrain)terrain.approach(scene,trip,this.lock)
+   beforeHand?.()
    // A final foreground pass keeps even the closest planet behind the fingers.
    if(approach<.84){
      const focus=this.planets[this.over]

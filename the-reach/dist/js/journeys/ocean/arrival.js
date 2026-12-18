@@ -15,12 +15,12 @@ import {lighthouse} from './tower.js'
 export async function prepare(){
  const grid=fetch(new URL('../../../assets/coast/headland.bin',import.meta.url)).then(r=>r.arrayBuffer())
  const images=['horizon','below','seabed','palm-neon','deep'].map(id=>loadImage(id+'.webp'))
- return new Ocean(...await Promise.all([...images,grid]))
+ return new Ocean(...await Promise.all([...images,grid,loadImage("projects.png")]))
 }
 
 export class Ocean{
- constructor(horizon,below,bed,neon,deep,grid){
-   Object.assign(this,{horizon,below,bed,neon,deep,id:'ocean',label:'Projects'})
+ constructor(horizon,below,bed,neon,deep,grid,projects){
+   Object.assign(this,{horizon,below,bed,neon,deep,projects,id:'ocean',label:'Projects'})
    this.land=new Headland(grid)
    this.receiver=new Receiver(neon,bed)
  }
@@ -147,7 +147,7 @@ export class Ocean{
        }else under(ctx,scene,this.light,seconds,.95,.15,0)
      }
    }
-   if(bed<1)gallery(ctx,scene,this.deep,still?3.51:seconds,stage,still,this.cells)
+   if(bed<1)gallery(ctx,scene,this.deep,still?3.51:seconds,stage,still,this.cells,this.projects)
    if(still){
      if(bed>0)fromDepth(scene,this.bed,3,bed,this.neon,1,true)
    }else if(level>.016){

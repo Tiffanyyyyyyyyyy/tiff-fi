@@ -1,5 +1,26 @@
-// The sun and cube share one trajectory. The original paper and hand
-// animations remain independent of this foreground object.
+// Use a short time window so the wake follows actual motion, including reverse scroll.
+const histories=new WeakMap()
+export function wake(scene,p,clock,gain){
+ const {ctx,frame}=scene
+ let points=histories.get(scene)||[]
+ if(points.length && (points[0].frame!==frame||clock<=points[0].clock))points=[]
+ points=points.filter(a=>clock-a.clock<.19)
+ points.unshift({...p,clock,frame})
+ histories.set(scene,points)
+ if(!gain||points.length<2)return
+ ctx.save()
+ ctx.lineCap='round'
+ for(let i=1;i<points.length;i++){
+   const a=points[i],b=points[i-1],k=1-(clock-a.clock)/.19
+   if(Math.hypot(b.x-a.x,b.y-a.y)>.32*Math.max(frame.w,frame.h))break
+   ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y)
+   ctx.lineWidth=Math.max(1,p.size*.87*k)
+   ctx.strokeStyle='rgba(255,148,17,'+.22*k*gain+')';ctx.stroke()
+   ctx.lineWidth=Math.max(.6,p.size*.19*k)
+   ctx.strokeStyle='rgba(255,225,122,'+.85*k*gain+')';ctx.stroke()
+ }
+ ctx.restore()
+}
 import {clamp,mix,smooth,shot} from '../../camera.js'
 import {solar} from '../../sun.js'
 import {cube} from '../../receiver.js'
@@ -48,26 +69,32 @@ export function coverOrbit(frame,clock,still=false){
 export function readingPose(frame,pages,offset){
  const {h}=frame,progress=pages.overflow?clamp(offset/pages.overflow):1
  const top=Math.max(pages.topBand+22,h*.26)
- return {x:railX(frame),y:mix(top,Math.max(top,h*.40),progress),size:railRadius(frame),progress}
+ const drift=Math.sin(progress*2*Math.PI)*cvMargin(frame)*.095
+ return {x:railX(frame)+drift,y:mix(top,Math.max(top,h*.55),smooth(0,1,progress)),size:railRadius(frame),progress}
 }
 export function pageCube(frame,pages,page,offset,clock,still=false){
  const a=coverOrbit(frame,clock,still),b=readingPose(frame,pages,offset)
- const f=smooth(.06,.94,page)
- return {x:mix(a.x,b.x,f),y:mix(a.y,b.y,f)+Math.sin(Math.PI*f)*Math.min(45,frame.h*.05),size:mix(a.size,b.size,f),progress:b.progress}
+ // Dip toward the advancing paper edge, then turn down along the margin.
+ const f=smooth(0,1,page),u=1-f
+ const bob=still?0:Math.sin(clock*1.75)*Math.min(5,frame.h*.006)
+ const x=mix(a.x,b.x,f)+3*u*u*f*Math.min(frame.w*.108,(frame.w-a.x)*.6)
+ const y=mix(a.y,b.y,f)+3*u*u*f*Math.min(frame.h*.29,(frame.h-a.y)*.63)-3*u*f*f*frame.h*.105+f*bob
+ return {x,y,size:mix(a.size,b.size,f)*(1-.64*u*f),progress:b.progress}
 }
 export function arrivalPose(frame,state,trip,clock){
  const target=coverOrbit(frame,clock)
- const u=smooth(.015,.88,trip)
+ const u=smooth(0,.96,trip)
  return {x:mix(state.starX,target.x,u),
-   y:mix(state.starY,target.y,u)-Math.sin(Math.PI*u)*frame.h*.085,
+   y:mix(state.starY,target.y,u)-Math.sin(Math.PI*u)*frame.h*.105,
    size:mix(state.sunRadius*.64,target.size,u),
    sunRadius:mix(state.sunRadius,target.size*1.3,u),
-   morph:smooth(.10,.53,trip)}
+   morph:smooth(.24,.69,trip)}
 }
 export function drawArrivalCube(scene,trip,clock){
  const {ctx,frame,config}=scene
  const state=shot(frame,1,clock,config,scene.pointer)
  const p=arrivalPose(frame,state,trip,clock)
+ wake(scene,p,clock,smooth(.08,.33,trip)*(1-.74*smooth(.68,1,trip)))
  if(p.morph<.999)solar(ctx,{...state,starX:p.x,starY:p.y,sunRadius:p.sunRadius,attenuation:1-p.morph})
  if(p.morph>0){
    ctx.save();ctx.globalAlpha=p.morph
@@ -80,15 +107,19 @@ export function drawRail(ctx,frame,pages,pose,page){
  const y0=pages.topBand+7,y1=Math.min(pose.y-3,frame.h-pages.bottomBand-4)
  if(y1<=y0)return
  ctx.save()
- ctx.globalAlpha=.65*smooth(.88,1,page)
+ ctx.globalAlpha*=.65*smooth(.88,1,page)
  ctx.strokeStyle='#ae812a';ctx.lineWidth=1
- ctx.beginPath();ctx.moveTo(pose.x,y0);ctx.lineTo(pose.x,y1);ctx.stroke()
+ ctx.beginPath();ctx.moveTo(railX(frame),y0);ctx.bezierCurveTo(railX(frame),y0+36,pose.x,y1-32,pose.x,y1);ctx.stroke()
  ctx.restore()
 }
-// Same original drop timing and end pose; the origin is now the reading rail.
+// Sweep above the fingertips and turn almost vertically into the palm.
 export function fallPose(origin,end,q){
- const fall=clamp((q-.482)/.518),arc=Math.sin(Math.PI*fall)
- return {x:mix(origin.x,end.x,1-(1-fall)**1.53),
-   y:mix(origin.y,end.y,fall*fall)-arc*12,
-   size:mix(origin.size,58.4*end.unit,smooth(0,1,fall)),fall,arc}
+ const fall=smooth(.085,1,q),u=1-fall,arc=Math.sin(Math.PI*fall)
+ const dx=end.x-origin.x
+ const lift=Math.min(origin.y*.66,270*end.unit)
+ // Leave the margin on a rising tangent, then lower the cube into the open palm.
+ const x=origin.x+dx*(3*u*u*fall*.19+3*u*fall*fall*.97+fall**3)
+ const crest=Math.min(origin.y-lift,end.y-238*end.unit)
+ const y=origin.y*u**3+3*u*u*fall*(origin.y-lift)+3*u*fall*fall*crest+fall**3*end.y
+ return {x,y,size:mix(origin.size,58.4*end.unit,smooth(.29,1,fall)),fall,arc}
 }

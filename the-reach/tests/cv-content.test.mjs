@@ -7,7 +7,7 @@ import {cvLength,cvScrollRange,cvScrollDepth,cvScrollOffset} from '../dist/js/jo
 const {identity,journeys:{cv}}=JSON.parse(readFileSync('dist/content.json'))
 test('approved intro, ten timeline entries, four impact stats and three linked cases are preserved',()=>{
  assert.equal(identity.name,'Tiffany Wong')
- assert.equal(identity.line,'I build products')
+ assert.equal(identity.line,'I build products.')
  assert.equal(cv.timeline.length,10)
  assert.ok(!cv.timeline.some(e=>e.id==='ai-book'))
  const publication=cv.credentials.find(e=>e.id==='ai-book')

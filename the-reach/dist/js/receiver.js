@@ -112,6 +112,12 @@ export class Receiver {
  }
  // Use a low-resolution alpha field to peel the cells away from the point
  // of contact. Draw the face of the cube last, always at the same anchor.
+ foreground(ctx,alpha){
+   const {left,top,unit}=this.end
+   ctx.save();ctx.globalAlpha=alpha
+   ctx.drawImage(this.face,left+ox*unit,top+oy*unit,cols*side*unit,rows*side*unit)
+   ctx.restore()
+ }
  finish(scene,t,material,contact){
    const {ctx}=scene,{left,top,unit,x,y}=this.end
    if(material>=1){fromDepth(scene,this.skin,t,1,undefined,1);return}

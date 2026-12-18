@@ -3,7 +3,7 @@ import {paintCvSlice} from './document.js'
 import {Receiver,cube} from '../../receiver.js'
 import {loadImage,fromDepth} from '../../ending.js'
 import {buffer,glow,hash} from '../../light.js'
-import {pageCube,readingPose,drawRail,fallPose} from './cube-journey.js'
+import {wake,pageCube,drawRail,fallPose} from './cube-journey.js'
 import {clamp,mix,smooth} from '../../camera.js'
 
 export async function prepare(data){
@@ -54,7 +54,7 @@ export class Resume{
  resize(frame){
    this.frame=frame;this.receiver.resize(frame)
    this.pages=paper(frame,this.data);this.pin=pin(frame)
-   this.raster=null;this.pixels=null
+   this.raster=null;this.pixels=null;this.motion=null
  }
  // Match the colour of the incoming planet first, then resolve groups of
  // progressively smaller tiles across the page from left to right.
@@ -143,12 +143,12 @@ export class Resume{
    const {left,top,unit}=hand.end
    hand.background(scene)
    ctx.save()
-   if(q<.202){
+   if(q<.22){
      const source=this.pages.body
      ctx.imageSmoothingEnabled=false
      ctx.drawImage(source,0,0,w,h)
      for(const [i,level] of [...levels,sample].entries()){
-       ctx.globalAlpha=smooth(.009+i*.052,.068+i*.052,q)
+       ctx.globalAlpha=smooth(.009+i*.052,.068+i*.052,q)*(1-smooth(.198,.22,q))
        ctx.drawImage(level,0,0,w,h)
      }
    }
@@ -158,7 +158,7 @@ export class Resume{
      const light=smooth(.21,.49,q)*(1-smooth(.54,.8,q))
      glow(ctx,hand.end.x,hand.end.y,w*.46,'244,12,141',.34*light)
      const fade=1-smooth(.72,.807,q)
-     ctx.globalAlpha=fade
+     ctx.globalAlpha=fade*smooth(.174,.202,q)
      for(const a of items){
        const {dest,k,seed,delay}=a,c=dest.cell
        const p=clamp((q-.191-delay)/.432),pull=smooth(0,1,p)
@@ -176,14 +176,18 @@ export class Resume{
        if(k>.88&&arc>.2)glow(ctx,x,y,sz*3.85,'255,68,145',.56*arc)
      }
    }
-   ctx.globalAlpha=smooth(.654,.809,q)
-   if(q>.654)ctx.drawImage(hand.face,left+660*unit,top+290*unit,1020*unit,540*unit)
    ctx.restore()
  }
  draw(scene,t,page,q,material,still,contact=0,offset=0,clock=t){
    if(this.frame!==scene.frame)this.resize(scene.frame)
    const {ctx}=scene,hand=this.receiver
-   const pose=this.cubePose=pageCube(this.frame,this.pages,page,offset,clock,still)
+   // Smooth wheel steps for the light only. Native document scrolling stays precise.
+   const prev=this.motion,dt=prev?clock-prev.clock:1
+   const filter=still||dt<=0||dt>.4?1:1-Math.exp(-dt*9)
+   const phase=mix(prev?.phase??page,page,filter)
+   const read=mix(prev?.read??offset,offset,filter)
+   this.motion={phase,read,clock}
+   const pose=this.cubePose=pageCube(this.frame,this.pages,phase,read,clock,still)
    if(still){
      if(q<1)this.compose(scene,page,true,offset)
      if(q>0)fromDepth(scene,hand.skin,3,q,undefined,1,true)
@@ -199,9 +203,18 @@ export class Resume{
      return
    }
    if(!q){this.compose(scene,page,false,offset);drawRail(ctx,this.frame,this.pages,pose,page)}
-   else this.gather(scene,q)
-   const origin=q?readingPose(this.frame,this.pages,this.pages.overflow):pose
-   const {x,y,size,fall,arc}=fallPose(origin,hand.end,q)
-   cube(ctx,x,y,size,.79+.14*Math.sin(clock*1.28)*(1-smooth(0,.74,fall))+.39*arc,.285+.18*arc,.23+.77*fall)
+   else {
+     this.gather(scene,q)
+     if(q<.18){
+       ctx.save();ctx.globalAlpha=1-smooth(0,.18,q)
+       drawRail(ctx,this.frame,this.pages,pose,1)
+       ctx.restore()
+     }
+     if(q>.61)hand.foreground(ctx,smooth(.61,.805,q))
+   }
+   const {x,y,size,fall,arc}=fallPose(pose,hand.end,q)
+   wake(scene,{x,y,size},clock,q?1-smooth(.77,1,fall):.26+.74*Math.sin(Math.PI*phase))
+   cube(ctx,x,y,size,.79+.14*Math.sin(clock*1.28)*(1-smooth(0,.74,fall))+.39*arc,.285+.18*arc,.25+.75*fall)
+
  }
 }

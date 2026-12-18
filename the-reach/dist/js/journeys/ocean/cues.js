@@ -28,7 +28,7 @@ export function cues(level,still=false){
 }
 
 // The labels use the same anchors as the 3D objects. Only the sculptures bob.
-const depths=[1,.7,1.14]
+const depths=[1,.7,1.14,.86]
 export function placement(frame,index,stage,parallax=1){
  const {w,h,portrait:m}=frame
  const k=m?Math.min(w/390,h/777):Math.min(w/1440,h/810)
@@ -36,13 +36,13 @@ export function placement(frame,index,stage,parallax=1){
  const q=stage.drift
  const rise=1-stage.emerge
  const move=(.41*rise-.58*stage.exit)*z-.033*q*z*parallax
- const cx=(m?[.232,.759,.23]:[.196,.5,.799])[index]*w
- const cy=(m?[.28,.522,.753]:[.491,.369,.479])[index]*h
+ const cx=(m?[.24,.76,.24,.76]:[.146,.381,.62,.851])[index]*w
+ const cy=(m?[.268,.44,.61,.78]:[.48,.394,.487,.397])[index]*h
  const x=cx+q*k*(m?4:16)*(index-1)*parallax
  const y=cy+h*move
- const rest=(m?[.363,.377,.424]:[.692,.767,.81])[index]*k
+ const rest=(m?[.29,.29,.29,.29]:[.54,.55,.56,.55])[index]*k
  const scale=rest*(1+q*.028*z*parallax+stage.exit*.19-rise*.1*z)
  return {x,y,k,scale,
-   labelX:m?w*(index===1?.098:.457):x,
-   labelY:m?y:y+k*[212,207,210][index]}
+   labelX:m?w*(index%2?.09:.465):x,
+   labelY:m?y:y+k*168}
 }

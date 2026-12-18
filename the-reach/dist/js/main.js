@@ -167,7 +167,7 @@ function bindContent(data){
  content=data
  cvControls=cvExhibits(data.journeys.cv)
  const {identity,planets,contact}=content
- for(const [id,text] of [['name',identity.name],['identity',identity.line],['proof',identity.proof],['invitation',identity.invitation]]){
+ for(const [id,text] of [['name',identity.name],['identity',identity.line],['proof',identity.proof]]){
    if(text)$(id).textContent=text
  }
  if(identity.brand)document.querySelector('.wordmark').lastChild.textContent=identity.brand
@@ -203,33 +203,43 @@ function bindContent(data){
  })
  // Navigation is separate from the hit areas, so both remain keyboard accessible.
  $('links').prepend($('links').lastChild)
- const contactLinks=document.createElement('div')
- contactLinks.className='contact-links'
- $('addresses').append(contactLinks)
  if(contact.email){
    for(const id of ['hello','menuHello','contactHello'])$(id).href='mailto:'+contact.email
    $('copyEmail').querySelector('span').textContent=contact.email
-   anchor(contactLinks,contact.email,'mailto:'+contact.email)
+   anchor($('addresses'),contact.email,'mailto:'+contact.email)
  }
  else{
     const note=document.createElement('small');note.textContent='Email coming soon'
-    contactLinks.append(note)
+    $('addresses').append(note)
  }
- const menuLinkedin=$('menuLinkedin')
- menuLinkedin.hidden=!contact.linkedin
- if(contact.linkedin){
-   menuLinkedin.href=contact.linkedin
-   const linkedin=anchor(contactLinks,'LinkedIn',contact.linkedin)
-   linkedin.target='_blank';linkedin.rel='noopener noreferrer'
- }
+ if(contact.linkedin)anchor($('addresses'),'LinkedIn ↗',contact.linkedin)
  if(contact.booking)anchor($('addresses'),'Book 20 min ↗',contact.booking,'book')
  $('review').textContent=contact.review||''
- for(const {placeholder} of content.journeys.ocean.slots){
-   const item=document.createElement('li'),label=document.createElement('h3')
-   const pending=document.createElement('span')
-   label.textContent=placeholder
-   pending.textContent='Coming soon'
-   item.append(label,pending)
+ const dialog=document.createElement('dialog')
+ dialog.id='projectDetail'
+ dialog.setAttribute('aria-labelledby','projectTitle')
+ dialog.innerHTML='<button aria-label="Close project">×</button><small></small><h2 id="projectTitle"></h2><p></p><a target="_blank" rel="noopener noreferrer">Open project</a>'
+ document.body.append(dialog)
+ dialog.querySelector('button').onclick=()=>dialog.close()
+ dialog.onclick=e=>{
+   const r=dialog.getBoundingClientRect()
+   if(e.target===dialog&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))dialog.close()
+ }
+ for(const [i,project] of content.journeys.ocean.slots.entries()){
+   const item=document.createElement('li'),button=document.createElement('button')
+   button.setAttribute('aria-haspopup','dialog')
+   button.textContent=project.title
+   button.onclick=()=>{
+     dialog.querySelector('small').textContent='0'+(i+1)+' / '+project.note
+     $('projectTitle').textContent=project.title
+     dialog.querySelector('p').textContent=project.description
+     const link=dialog.querySelector('a')
+     link.hidden=!project.url
+     if(project.url)link.href=project.url
+     else link.removeAttribute('href')
+     dialog.showModal()
+   }
+   item.append(button)
    slots.append(item)
  }
 }
@@ -325,11 +335,15 @@ function drawOcean(dt){
  setOpacity($('coastTitle'),title*coast)
  $('dive').inert=title*coast<.3
  setOpacity($('gallery'),captions)
+ slots.inert=captions<.45
  if(captions>0){
    for(let i=0;i<slots.children.length;i++){
-      const {labelX,labelY}=placement(scene.frame,i,stageCues,settings.drift)
+      const {labelX,labelY,x,y,scale}=placement(scene.frame,i,stageCues,settings.drift)
       const item=slots.children[i]
       item.style.left=labelX+'px';item.style.top=labelY+'px'
+      item.style.setProperty('--art-x',x-labelX+'px')
+      item.style.setProperty('--art-y',y-labelY+'px')
+      item.style.setProperty('--art-size',Math.max(44,scale*500)+'px')
    }
  }
  stage.classList.toggle('onCoast',level<.32)
@@ -452,9 +466,12 @@ function tick(timestamp){
         if(trip<.476)orbit.draw(scene,t,1,selected,trip,false,journey)
         else journey?.approach(scene,trip,orbit.lock)
       }else{
-        if(trip<.782)orbit.draw(scene,t,1,selected,trip)
-        journey?.approach(scene,trip)
-        drawArrivalCube(scene,trip,t)
+        const approach=()=>{
+          journey?.approach(scene,trip)
+          drawArrivalCube(scene,trip,t)
+        }
+        if(trip<.782)orbit.draw(scene,t,1,selected,trip,false,null,approach)
+        else approach()
         stage.classList.toggle('paper',trip>.635)
         mark.style.opacity=1-smooth(.477,.566,trip)+smooth(.65,.835,trip)
         $('tune').style.opacity=mark.style.opacity
@@ -562,7 +579,7 @@ for(const link of $('siteMenu').querySelectorAll('[data-destination]')){
    route().catch(fail)
  }
 }
-$('menuHello').onclick=$('menuLinkedin').onclick=()=>setMenu(false,true)
+$('menuHello').onclick=()=>setMenu(false,true)
 $('copyEmail').onclick=async()=>{
  const address=content?.contact?.email||'hello@tiff.fi'
  const status=$('copyStatus'),label=$('copyEmail').querySelector('span')

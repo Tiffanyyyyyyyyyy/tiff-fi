@@ -1,11 +1,9 @@
 import {glow,hash} from '../../light.js'
 import {placement} from './cues.js'
 import {dust} from './sea.js'
-import {prism,fragments,network} from './works.js'
 
-const works=[prism,fragments,network]
-const lights=['25,255,205','99,155,255','200,75,248']
-const inks=['#aaffec','#b2d7ff','#ebc0ff']
+const lights=['25,255,205','99,155,255','200,75,248','248,161,58']
+const inks=['#aaffec','#b2d7ff','#ebc0ff','#ffda86']
 
 
 function current(c,frame,t,level,drift,opacity,near){
@@ -100,13 +98,13 @@ function filament(c,frame,t,q,gain){
  c.restore()
 }
 
-function objects(c,scene,t,stage,still){
+function objects(c,scene,t,stage,still,projects){
  const {frame,config,pointer}=scene
  const q=stage.drift*config.drift
  const mx=still?0:pointer.x*config.parallax
  const my=still?0:pointer.y*config.parallax
  filament(c,frame,t,q+stage.exit*3,config.motes)
- for(let i=0;i<works.length;i++){
+ for(let i=0;i<lights.length;i++){
    const {x,y,k,scale}=placement(frame,i,stage,config.drift)
    const bx=still?0:(Math.cos(.37*t+1.97*i)*(frame.portrait?2:7)+mx*(8-3*i))*k
    const by=still?0:(Math.sin(t*.7+1.76*i)*(frame.portrait?3:7)+my*(8-3*i))*k
@@ -120,8 +118,11 @@ function objects(c,scene,t,stage,still){
    }
    c.globalCompositeOperation='source-over'
    c.save();c.rotate(-.22+i*.153);eddy(c,rgb,inks[i],t,q*42,false);c.restore()
-   works[i](c,t,mx)
-   c.save();c.rotate(-.22+i*.153);eddy(c,rgb,inks[i],t,-q*44,true);c.restore()
+   // Each quadrant is an approved miniature. Sample directly from the transparent sheet.
+   const sw=projects.naturalWidth/2,sh=projects.naturalHeight/2
+   c.imageSmoothingEnabled=true
+   c.drawImage(projects,(i%2)*sw,Math.floor(i/2)*sh,sw,sh,-250,-250,500,500)
+   c.save();c.globalAlpha*=.5;c.rotate(-.22+i*.153);eddy(c,rgb,inks[i],t,-q*44,true);c.restore()
    c.restore()
  }
  current(c,frame,t,1.7+.12*q+.6*stage.exit,1,.46*config.motes,true)
@@ -129,20 +130,20 @@ function objects(c,scene,t,stage,still){
 
 // Render directly when settled. Intermediate composites use a bounded layer
 // only while crossing the waterline or leaving the installations.
-export function gallery(c,scene,deep,t,stage,still,layer){
+export function gallery(c,scene,deep,t,stage,still,layer,projects){
  const {w,h}=scene.frame
  const q=stage.drift*scene.config.drift
  const alpha=1-stage.water
  if(alpha<=0)return
  const target=alpha<1?layer:c
  backdrop(target,scene,deep,t,q)
- if(still||stage.visible>=1)objects(target,scene,t,stage,still)
+ if(still||stage.visible>=1)objects(target,scene,t,stage,still,projects)
  if(alpha<1){
    c.save();c.globalAlpha=alpha;c.drawImage(layer.canvas,0,0,w,h);c.restore()
  }
  if(!still&&stage.visible>0&&stage.visible<1){
    layer.clearRect(0,0,w,h)
-   objects(layer,scene,t,stage,still)
+   objects(layer,scene,t,stage,still,projects)
    c.save();c.globalAlpha=stage.visible;c.drawImage(layer.canvas,0,0,w,h);c.restore()
  }
 }

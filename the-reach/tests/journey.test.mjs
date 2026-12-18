@@ -41,6 +41,7 @@ test('orbit has separate controls, a free solar disc and no cargo on the hand',(
  for(const [w,h] of [[1366,768],[390,844],[320,568],[1024,768],[1024,1024],[1920,800],[844,390]]){
    const frame=framing(w,h),s=shot(frame,1,9,defaults,{x:0,y:0})
    const planets=Array.from({length:5},(_,i)=>layout(frame,i))
+   assert.ok(planets[1].r>planets[0].r)
    for(const [index,{x,y,r}] of planets.entries()){
      assert.ok(x-r>=0&&x+r<=w&&y-r>=0&&y+r<=h)
      assert.ok(Math.hypot(s.starX-x,s.starY-y)>r+s.sunRadius)
@@ -137,14 +138,17 @@ test('a fling cannot skip the catch or reveal skin before gathering the pixels',
    assert.equal(still.gather,1)
  }
 })
-test('the three sculptures are placeholders and do not expose examples, links or demos',()=>{
+test('the four projects have three live demos and one work in progress',()=>{
  const {slots}=JSON.parse(readFileSync('dist/content.json')).journeys.ocean
- assert.deepEqual(slots,['01','02','03'].map(i=>({placeholder:'Project '+i,project:null})))
+ assert.equal(slots.length,4)
+ assert.ok(slots.slice(0,3).every(p=>new URL(p.url).protocol==='https:'))
+ assert.equal(slots[3].url,null)
+ assert.ok(existsSync('dist/assets/coast/projects.png'))
  assert.equal(existsSync('dist/js/exhibits.js'),false)
  for(const asset of ['horizon','below','deep','orbital','seabed','palm-neon'])
    assert.ok(existsSync('dist/assets/coast/'+asset+'.webp'))
 })
-test('all three placeholders fit by 0.6 screen heights and stay visible past one screen',()=>{
+test('all four projects fit by 0.6 screen heights and stay visible past one screen',()=>{
  assert.ok(.6<galleryStop&&galleryStop<1)
  for(const [w,h] of screens){
    const frame=framing(w,h)
@@ -154,7 +158,7 @@ test('all three placeholders fit by 0.6 screen heights and stay visible past one
      assert.equal(stage.visible,1)
      assert.equal(stage.bed,0)
      assert.equal(stage.water,0)
-     for(let i=0;i<3;i++){
+     for(let i=0;i<4;i++){
        const {x,y,scale,labelX,labelY}=placement(frame,i,stage)
        assert.ok(x>0&&x<w&&y>0&&y<h&&scale>0)
        assert.ok(labelX>.08*w&&labelX<.92*w&&labelY>.16*h&&labelY<h-.125*h)
@@ -220,7 +224,13 @@ test('CV sun, cover orbit, reading rail and receiving hand share continuous endp
    }
    const rail=pageCube(frame,pages,1,pages.overflow,clock)
    const end=palmLayout(frame)
-   const hold=fallPose(rail,end,.482),catchPose=fallPose(rail,end,1)
+   const hold=fallPose(rail,end,.085),catchPose=fallPose(rail,end,1)
+   assert.ok(fallPose(rail,end,.35).x>rail.x)
+   for(let i=1;i<=200;i++){
+     const p=fallPose(rail,end,i/200),before=fallPose(rail,end,(i-1)/200)
+     assert.ok(Math.hypot(p.x-before.x,p.y-before.y)<Math.max(w,h)*.018)
+     assert.ok(p.y>0&&p.y<h)
+   }
    near(hold.x,rail.x);near(hold.y,rail.y);near(hold.size,rail.size)
    near(catchPose.x,end.x);near(catchPose.y,end.y);near(catchPose.size,58.4*end.unit)
  }

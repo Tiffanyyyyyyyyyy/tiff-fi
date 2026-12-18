@@ -37,8 +37,7 @@ header{top:calc(var(--vertical) + env(safe-area-inset-top) - 6px)}
 .intro{top:46%;transform:translateY(-50%);max-width:54%;right:auto;text-shadow:0 1px 30px #0c111b2d}
 h1{word-spacing:.057em;letter-spacing:-.055em;line-height:.98;font-weight:510;font-size:min(7.6vw,15.5vh);margin-left:-.042em}
 #identity{font-weight:500;letter-spacing:-.041em;font-size:clamp(1.25rem,1.91vw,2.3rem);margin-top:clamp(18px,2.9vh,40px)}
-:is(#proof,#invitation){font-size:clamp(.9rem,1.12vw,1.22rem);font-weight:400;line-height:1.35;letter-spacing:-.012em;margin-top:.48em;max-width:39em;text-wrap:pretty}
-#invitation{margin-top:.64em}
+#proof{font-size:clamp(1rem,1.24vw,1.5rem);font-weight:400;letter-spacing:-.02em;margin-top:.34em;text-wrap:balance}
 footer{bottom:calc(var(--vertical) + env(safe-area-inset-bottom))}
 .time{gap:20px}
 #play{border:1px solid #fffc;width:44px;height:44px;border-radius:50%}
@@ -66,7 +65,7 @@ input[type=range]::-moz-range-thumb{width:8px;height:8px;border:none;border-radi
 @media(max-aspect-ratio:11/10){
  .intro{top:calc(11vh + 42px);max-width:90%;transform:none}
  h1{font-size:min(13.5vw,10vh)}
- :is(#proof,#invitation){font-size:.9rem}
+ #proof{font-size:1rem}
  #identity{margin-top:1rem}
  .scrim{background:linear-gradient(0deg,rgba(0,5,15,.56),transparent 22%,transparent 55%,rgba(3,10,20,.32) 74%,rgba(0,3,15,.25))}
  .plate{background-position:center,80% bottom;background-size:100% 100%,auto 74%;background-repeat:no-repeat;background-color:#101e2d}
@@ -79,7 +78,7 @@ input[type=range]::-moz-range-thumb{width:8px;height:8px;border:none;border-radi
  .intro{top:calc(10svh + 37px + env(safe-area-inset-top))}
  h1{font-size:min(13.5vw,9.6svh)}
  #identity{margin-top:.74em;font-size:clamp(1.05rem,4.7vw,1.28rem)}
- :is(#proof,#invitation){max-width:100%;font-size:clamp(.82rem,3.5vw,.94rem);line-height:1.35;letter-spacing:-.012em;text-wrap:pretty}
+ #proof{max-width:22em;font-size:clamp(.92rem,3.8vw,1.1rem);line-height:1.35;letter-spacing:-.024em;text-wrap:pretty}
  #skip,.track{font-size:.88rem}
  .time{gap:14px}
  #timeline{width:29vw}
@@ -91,7 +90,7 @@ input[type=range]::-moz-range-thumb{width:8px;height:8px;border:none;border-radi
  .intro{top:45%;max-width:55%}
  h1{font-size:min(7vw,15vh)}
  #identity{font-size:1.03rem;margin-top:10px}
- :is(#proof,#invitation){font-size:.85rem}
+ #proof{font-size:.9rem}
  #play{width:40px;height:40px;min-height:40px}
 }
 @media(prefers-reduced-motion:reduce){*,*:after,*:before{animation:none!important;transition:none!important}}
@@ -150,8 +149,6 @@ header{z-index:3}
 #coastTitle h2,#contact h2{font-weight:500;font-size:clamp(4rem,min(8.8vw,17.4vh),12rem);letter-spacing:-.07em;line-height:1}
 #contact{position:absolute;left:var(--margin);top:50%;transform:translateY(-50%);max-width:52%}
 #addresses{display:flex;align-items:flex-start;flex-flow:column;gap:.51rem;font-size:clamp(1.3rem,2vw,2.6rem);margin-top:1.65em;letter-spacing:-.035em;overflow-wrap:anywhere}
-#addresses .contact-links{display:flex;flex-wrap:wrap;align-items:baseline;gap:.4em 1em}
-#addresses .contact-links a{white-space:nowrap}
 #addresses a{padding:.08em 0;border-bottom:1px solid currentColor}
 #addresses small{font-size:1rem;color:#ddd5cc}
 #addresses .book{font-size:.82em;color:var(--gold);margin-top:.84em}
@@ -186,20 +183,20 @@ header{z-index:3}
 #stage:is([data-mode=orbit],.leaving) .intro{transform:translateY(-50%) scale(.736)}
 @media(max-aspect-ratio:11/10){#stage:is([data-mode=orbit],.leaving) .intro{transform:scale(.91)}}
 @media(min-aspect-ratio:11/10){
- #stage:is([data-mode=orbit],.leaving) :is(#proof,#invitation){font-size:clamp(1.02rem,1.3vw,1.5rem)}
+ #stage:is([data-mode=orbit],.leaving) #proof{font-size:clamp(1.24rem,1.52vw,2rem)}
  #stage:is([data-mode=orbit],.leaving) #identity{font-size:clamp(1.53rem,2.1vw,2.4rem)}
 }
-#stage[data-mode=orbit] :is(#identity,#proof,#invitation){transition:font-size 1s}
+#stage[data-mode=orbit] :is(#identity,#proof){transition:font-size 1s}
 #stage.still *{animation:none!important;transition:none!important}
 
 @media(max-aspect-ratio:11/10) and (max-height:690px){
  .intro{top:calc(7svh + 30px + env(safe-area-inset-top))}
- :is(#proof,#invitation){font-size:.8rem;line-height:1.25}
+ #proof{font-size:.84rem;line-height:1.23}
  #identity{font-size:.995rem;margin-top:.43em}
  h1{font-size:min(13.2vw,7svh)}
 }
 @media(max-aspect-ratio:11/10) and (max-height:540px){
- #stage:is([data-mode=orbit],.leaving) :is(#proof,#invitation){font-size:.74rem;line-height:1.2;margin-top:.3em}
+ #stage:is([data-mode=orbit],.leaving) #proof{display:none}
 }
 @media(max-width:375px) and (orientation:portrait){
  #destinations{gap:4.6vw}
@@ -338,3 +335,23 @@ header{pointer-events:none}header a,header button{pointer-events:auto}
 
 #cvCube{width:44px;height:44px}
 #cvCube span{left:100%;top:50%;transform:translateY(-50%);background:#fff4f0;padding:3px 8px;border:1px solid #bfa0a1}
+#slots li{width:21vw;white-space:normal;transform:translate(-50%,0);font-size:clamp(15px,min(1.65vw,3vh),36px)}
+#slots button{pointer-events:auto;font:inherit;letter-spacing:-.035em;line-height:1.13;text-align:inherit;min-height:44px;color:white;text-wrap:balance;text-shadow:0 2px 9px #001324}
+#slots button::after,#projectDetail a::after{content:'';display:inline-block;width:.68em;height:.68em;margin-left:.38em;flex:none;background:currentColor;clip-path:polygon(0 88%,71% 17%,18% 17%,18% 0,100% 0,100% 82%,83% 82%,83% 29%,12% 100%)}
+#slots button::after{color:#ffd277}
+#slots button:is(:hover,:focus-visible){color:#ffd277}
+@media(max-aspect-ratio:11/10){#slots li{width:43vw;text-align:left;transform:translateY(-50%);font-size:clamp(15px,4.7vw,28px)}}
+html:has(#projectDetail[open]){overflow:hidden}
+#projectDetail{background:#061e2a;color:#f3fcff;border:1px solid #92dfe955;border-radius:18px;margin:auto;width:min(90vw,480px);padding:clamp(24px,4vw,42px);max-height:86svh;overflow:auto;pointer-events:auto}
+#projectDetail::backdrop{background:#00101bbd;backdrop-filter:blur(7px)}
+#projectDetail button{position:absolute;right:8px;top:8px;width:44px;height:44px;font-size:28px;color:white}
+#projectDetail small{display:block;color:#99dfdf;font:13px Plex,monospace;padding-right:26px}
+#projectDetail h2{font-size:clamp(30px,5vw,44px);line-height:1.01;letter-spacing:-.05em;margin:24px 0 16px}
+#projectDetail p{font-size:17px;color:#d3e4eb;line-height:1.48;margin:0}
+#projectDetail a:not([hidden]){display:inline-block;margin-top:24px;padding:13px 19px;background:#ffda86;color:#04202b;border-radius:24px;font-size:16px}
+/* The same button covers both the floating miniature and its caption. */
+#slots button::before{content:'';position:absolute;width:var(--art-size);height:var(--art-size);left:calc(50% + var(--art-x));top:var(--art-y);transform:translate(-50%,-50%);border-radius:12%;pointer-events:auto}
+#slots button:is(:hover,:focus-visible)::before{box-shadow:0 0 40px #75ffee21;background:radial-gradient(#9bfff91c,transparent 70%)}
+@media(max-aspect-ratio:11/10){#slots button::before{left:var(--art-x);top:calc(50% + var(--art-y))}}
+#slots button{text-shadow:0 1px 3px #021423,0 0 5px #021423,0 0 12px #021423,0 0 18px #021423}
+#slots button::after{filter:drop-shadow(0 1px 3px #001423)}

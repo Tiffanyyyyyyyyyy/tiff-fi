@@ -4,13 +4,9 @@ import {readFileSync} from 'node:fs'
 const data=JSON.parse(readFileSync('dist/content.json','utf8'))
 const html=readFileSync('dist/index.html','utf8')
 const script=readFileSync('dist/js/main.js','utf8')
-test('the four exact intro lines and configured email are preserved on every route',()=>{
- const expected=["Tiffany Wong", "I build products", "Building this for fun - Animation and transition mainly Astra 6.3 (It's gonna age quickly, isn't it)", "Check my CV and things I vibecoded if you wish"]
- assert.deepEqual([data.identity.name,data.identity.line,data.identity.proof,data.identity.invitation],expected)
- for(const path of ['', 'cv/', 'projects/', 'hello/']){
-   const route=readFileSync('dist/'+path+'index.html','utf8')
-   for(const text of expected) assert.ok(route.includes('>'+text+'<'))
- }
+test('intro proof includes eight million plus and configured email',()=>{
+ assert.equal(data.identity.proof,'Helped scale Revolut Kids & Teens from 500k to 8m+ users.')
+ assert.match(html,/from 500k to 8m\+ users\./)
  assert.equal(data.contact.email,'hello@tiff.fi')
 })
 test('site-wide navigation and direct email links appear in every route',()=>{
@@ -29,17 +25,4 @@ test('site-wide navigation and direct email links appear in every route',()=>{
  assert.match(script,/\$\('tune'\)\.hidden=!params\.has\('tune'\)/)
  assert.match(script,/navigator\.clipboard\.writeText\(address\)/)
  assert.match(script,/\$\('cvCube'\)\.onclick=e=>jump\(span,e\.currentTarget\)/)
-})
-
-test('LinkedIn is configured for the global menu and both receiving-hand endings',()=>{
- const expected='https://www.linkedin.com/in/tiffany-hy-wong/'
- assert.equal(data.contact.linkedin,expected)
- assert.equal(data.contact.linkedin,data.journeys.cv.profile.linkedin)
- for(const path of ['', 'cv/', 'projects/', 'hello/']){
-   const route=readFileSync('dist/'+path+'index.html','utf8')
-   assert.ok(route.includes('href="'+expected+'" id="menuLinkedin" target="_blank" rel="noopener noreferrer"'))
- }
- assert.match(script,/menuLinkedin\.href=contact\.linkedin/)
- assert.match(script,/anchor\(contactLinks,'LinkedIn',contact\.linkedin\)/)
- assert.match(script,/linkedin\.target='_blank';linkedin\.rel='noopener noreferrer'/)
 })

@@ -2,9 +2,8 @@
   "identity": {
     "brand": "Tiff.fi",
     "name": "Tiffany Wong",
-    "line": "I build products",
-    "proof": "Building this for fun - Animation and transition mainly Astra 6.3 (It's gonna age quickly, isn't it)",
-    "invitation": "Check my CV and things I vibecoded if you wish"
+    "line": "I build products.",
+    "proof": "Helped scale Revolut Kids & Teens from 500k to 8m+ users."
   },
   "planets": [
     {
@@ -48,16 +47,28 @@
       "path": "/projects",
       "slots": [
         {
-          "placeholder": "Project 01",
-          "project": null
+          "title": "Dubai 3D Maps",
+          "note": "Fable 5 experiment",
+          "description": "Take a yacht or helicopter tour of Dubai’s landmarks. I took a few liberties with the geography, so leave the navigation to the pilot.",
+          "url": "https://dubai-3d-map-2-9gk4.vercel.app/"
         },
         {
-          "placeholder": "Project 02",
-          "project": null
+          "title": "A Journey Back to Marsa Al Arab",
+          "note": "Fable 5 adaptation",
+          "description": "I wanted to see if you could explore a memory. I rebuilt a stretch of the coast in a blocky, Minecraft-inspired style. The 3D scene still feels separate from the background, and that’s the part I’d revisit.",
+          "url": "https://marsa-journey-2.vercel.app/"
         },
         {
-          "placeholder": "Project 03",
-          "project": null
+          "title": "The Money Farm",
+          "note": "Financial education prototype",
+          "description": "Kids can save coins to earn interest or invest in crops with different levels of risk. I also use this early prototype to test my UX audit tool. There are plenty of rough edges for it to find.",
+          "url": "https://money-garden-sage.vercel.app/"
+        },
+        {
+          "title": "UX Audit Tool",
+          "note": "In development",
+          "description": "If verification slows us down, what can we automate? I’m building a crawler that tries out a website’s user flows and flags places where people might get stuck.",
+          "url": null
         }
       ]
     },
@@ -294,7 +305,7 @@
   },
   "contact": {
     "email": "hello@tiff.fi",
-    "linkedin": "https://www.linkedin.com/in/tiffany-hy-wong/",
+    "linkedin": "",
     "booking": "",
     "review": null
   },
