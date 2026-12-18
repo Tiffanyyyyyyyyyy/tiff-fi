@@ -22,6 +22,10 @@ export class Sound {
    this.on=false
  }
  set(on){
+   // Use the media output path on iOS, including when the ringer is silent.
+   if(navigator.audioSession && (on!==this.on)){
+     try{navigator.audioSession.type=on?'playback':'auto'}catch{}
+   }
    if(!this.ac){
      if(!on)return
      const ac=this.ac=new (window.AudioContext||window.webkitAudioContext)()
@@ -29,7 +33,7 @@ export class Sound {
      this.master.gain.value=0
      this.master.connect(ac.destination)
      for(const name of ['tiffany','orbit','flight','tide','catch','signal']){
-       const file=fetch('./assets/audio/'+name+'.mp3?v='+(name==='flight'?13:12)).then(r=>r.arrayBuffer())
+       const file=fetch(new URL('../assets/audio/'+name+'.mp3',import.meta.url)).then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()})
          .then(bytes=>ac.decodeAudioData(bytes))
          .catch(e=>{console.warn('Audio unavailable',name,e);return null})
        this.files.set(name,file)
@@ -39,7 +43,17 @@ export class Sound {
    this.on=on
    if(on){
      // Resume directly inside the click/tap/key handler (including iOS).
-     this.ac.resume().catch(()=>{})
+     const ac=this.ac
+     ac.onstatechange=()=>this.onState?.()
+     ac.resume().catch(err=>console.warn('Audio resume failed',err))
+     // Start a buffer synchronously in the gesture, before MP3 decoding awaits.
+     if(!this.primed||ac.state!=='running'){
+       const pulse=ac.createBufferSource()
+       pulse.buffer=ac.createBuffer(1,1,ac.sampleRate)
+       pulse.connect(ac.destination)
+       pulse.start(0)
+       this.primed=true
+     }
      if(changed){
        this.master.gain.cancelScheduledValues(this.ac.currentTime)
        this.master.gain.setTargetAtTime(.70,this.ac.currentTime,.23)

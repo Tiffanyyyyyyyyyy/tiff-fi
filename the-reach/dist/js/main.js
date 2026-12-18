@@ -555,16 +555,18 @@ $('timeline').addEventListener('input',e=>{
  progress=Number(e.target.value)/1000;clock=progress*settings.duration
  playing=false;sliderFill(e.target);refresh()
 })
+sound.onState=soundLabel
 function soundLabel(){
- $('sound').setAttribute('aria-pressed',String(sound.on))
- $('soundText').textContent=sound.on?'Sound on':'Sound off'
+ const active=sound.on&&sound.ac?.state==='running'
+ $('sound').setAttribute('aria-pressed',String(active))
+ $('soundText').textContent=active?'Sound on':'Sound off'
 }
 function activateSound(){
  if(!(window.AudioContext||window.webkitAudioContext))return
  try{sound.set(true);soundLabel();refresh()}catch(err){console.warn('Sound could not initialize.',err)}
 }
 $('sound').onclick=()=>{
- muted=sound.on
+ muted=sound.on&&sound.ac?.state==='running'
  saveMuted(muted)
  if(muted){sound.set(false);soundLabel();refresh()}
  else activateSound()
