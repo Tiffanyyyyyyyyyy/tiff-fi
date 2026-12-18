@@ -41,7 +41,7 @@ test('latest CV wording is reflected in both cards and detail dialogs without re
  const timeline=Object.fromEntries(cv.timeline.map(e=>[e.id,e]))
  const cases=Object.fromEntries(cv.cases.map(e=>[e.id,e]))
  const newBets="Graduated from New Bets, Revolut's internal incubator."
- assert.equal(timeline['side-projects'].when,'2026-Now')
+ assert.equal(timeline['side-projects'].when,'2026–Now')
  assert.equal(timeline['youth-ops'].description,'Led the strategic shift towards older kids.')
  assert.ok(timeline['youth-product'].description.endsWith(newBets))
  assert.equal(cases.youth.preview,'Launched independent teen accounts in 5 markets. '+newBets)
