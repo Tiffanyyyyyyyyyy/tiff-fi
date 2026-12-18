@@ -81,7 +81,7 @@ function change(next,duration=0){
  cvControls?.close()
  $('cvPage').hidden=next!=='cv'
  $('land').hidden=next!=='travel'
- $('sound').hidden=!window.AudioContext||next!=='intro'
+ $('sound').hidden=!(window.AudioContext||window.webkitAudioContext)
  intro.style.transform=''
  intro.style.opacity=''
  time=0;last=0
@@ -115,6 +115,8 @@ function toggle(){
  if(progress>=1){replay();return}
  playing=!playing;last=0;refresh()
 }
+let resizePending=false
+function queueResize(){resizePending=true;refresh()}
 function resize(){
  scene.resize(stage.clientWidth,stage.clientHeight);samples=average=0;quality=1
  if(mode==='cv'&&journey?.frame!==scene.frame)journey?.resize(scene.frame)
@@ -412,7 +414,7 @@ function drawCv(dt){
 }
 function drawIntro(dt){
  if(playing){
-   progress=clamp(progress+dt/(reduced?1.55:settings.duration))
+   progress=clamp(progress+dt/(reduced&&!sound.on?1.55:settings.duration))
    if(!reduced)clock+=dt
  }
  scene.draw(progress,clock,reduced);labels()
@@ -420,14 +422,16 @@ function drawIntro(dt){
 }
 function tick(timestamp){
  frameRequest=0
+ if(resizePending){resizePending=false;resize()}
  const moving=mode==='intro'?playing:mode==='travel'?!skipFlight:!reduced
  if(!dirty&&!moving&&!frozen)return
- if(!dirty&&!frozen&&mode!=='travel'&&mode!=='intro'&&!(mode==='ocean'&&time<settings.tilt*1.21)&&timestamp-last<31){schedule();return}
+ const path=mode==='cv'||mode==='ocean'
+ if(!dirty&&!frozen&&!(path&&timestamp-lastScroll<250)&&mode!=='travel'&&mode!=='intro'&&!(mode==='ocean'&&time<settings.tilt*1.21)&&timestamp-last<31){schedule();return}
  // Reset the clock in hidden tabs and bound very long gaps between frames.
  const elapsed=last?Math.max(0,(timestamp-last)*.001):0
  const dt=Math.min(elapsed,.32)
  last=timestamp
- if(!reduced&&dt>0&&elapsed<.25&&((playing&&progress>.13&&progress<.82)||mode==='travel'||mode==='ocean'&&!frozen)){
+ if(!scene.frame.portrait&&!reduced&&dt>0&&elapsed<.25&&((playing&&progress>.13&&progress<.82)||mode==='travel'||mode==='ocean'&&!frozen)){
    average+=dt;samples++
    if(samples===18){
      if(average/samples>(mode==='ocean'?.042:.032)&&quality>.56){
@@ -499,9 +503,10 @@ function tick(timestamp){
  }
  if(!scene.canvas.classList.contains('live')){
    scene.canvas.classList.add('live')
+   stage.querySelector('.plate')?.remove()
    document.documentElement.classList.remove('loadingRoute')
  }
- sound.update(progress,playing&&!document.hidden)
+ sound.update(mode,descent.level,progress*settings.duration,playing)
  dirty=false
  if(moving||frozen)schedule()
 }
@@ -538,7 +543,7 @@ $('sound').onclick=()=>{
  sound.set(!sound.on)
  $('sound').setAttribute('aria-pressed',String(sound.on))
  $('soundText').textContent=sound.on?'Sound on':'Sound off'
- if(sound.on&&progress===1)replay()
+ if(sound.on&&mode==='intro')replay()
  refresh()
 }
 $('tune').onclick=()=>panel($('settings').hidden)
@@ -599,7 +604,7 @@ function skip(){if(mode==='travel'){skipFlight=true;refresh()}}
 addEventListener('keydown',e=>{
  if(e.key==='Escape'&&!$('siteMenu').hidden){e.preventDefault();setMenu(false,true)}
  else if(e.key==='Escape'&&!$('settings').hidden)panel(false)
- else if(!e.repeat&&e.key!=='Tab'&&!e.target.closest('#settings,#siteMenu,#menuToggle'))skip()
+ else if(!e.repeat&&e.key!=='Tab'&&!e.target.closest('#settings,#siteMenu,#menuToggle,#sound'))skip()
 })
 addEventListener('pointerdown',e=>{
  if(!$('settings').hidden&&!$('settings').contains(e.target)&&!$('tune').contains(e.target))panel(false)
@@ -620,21 +625,33 @@ addEventListener('pointermove',e=>{
  pointer.x=x*2-1;pointer.y=y*2-1
 },{passive:true})
 document.documentElement.addEventListener('pointerleave',()=>{pointer.x=pointer.y=0;prev=null},{passive:true})
-addEventListener('scroll',()=>{if(mode==='ocean'||mode==='cv')refresh()},{passive:true})
+let lastScroll=-Infinity
+addEventListener('scroll',()=>{lastScroll=performance.now();if(mode==='ocean'||mode==='cv')refresh()},{passive:true})
 addEventListener('popstate',()=>route().catch(fail))
 document.addEventListener('visibilitychange',()=>{
  last=0
- if(document.hidden){cancelAnimationFrame(frameRequest);frameRequest=0;sound.update(progress,false)}
- else refresh()
+ if(document.hidden){cancelAnimationFrame(frameRequest);frameRequest=0;sound.visibility(true)}
+ else {sound.visibility(false);refresh()}
 })
 async function init(){
  const [data]=await Promise.all([fetch('./content.json').then(r=>r.json()),...images.map(img=>img.decode())])
  bindContent(data);resize();setMotion(reduced)
  await route().catch(fail)
  ready=true;labels();$('tune').hidden=!params.has('tune')
+ let settleResize
  new ResizeObserver(entries=>{
    const {width,height}=entries[0].contentRect
-   if(Math.round(width)!==scene.frame.w||Math.round(height)!==scene.frame.h)resize()
+   clearTimeout(settleResize)
+   if(Math.round(width)!==scene.frame.w)return queueResize()
+   if(Math.round(height)===scene.frame.h)return
+   // Mobile toolbar animations report many intermediate viewport heights.
+   // Keep drawing the existing buffers until the viewport is stable.
+   if(!matchMedia('(pointer: coarse)').matches)return queueResize()
+   function settle(){
+     if(performance.now()-lastScroll<145){settleResize=setTimeout(settle,150);return}
+     if(stage.clientHeight!==scene.frame.h)queueResize()
+   }
+   settleResize=setTimeout(settle,180)
  }).observe(stage)
  refresh()
 }

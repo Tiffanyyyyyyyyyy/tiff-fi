@@ -49,8 +49,9 @@ export class Ocean{
    this.landscape={...frame,w:sw,h:sh,unit:frame.unit*scale}
    this.sky=buffer(sw,sh,true)
    this.view=buffer(sw,sh)
-   this.cells=buffer(sw,sh)
-   this.cells.scale(sw/w,sh/h)
+   const detail=frame.portrait?Math.min(window.devicePixelRatio||1,2,Math.sqrt(1650000/(w*h))):scale
+   this.cells=buffer(w*detail,h*detail)
+   this.cells.scale(detail,detail)
    this.water=new Surface(this.landscape)
    this.lastAurora=null
    this.aurora=new Aurora(sw,sh,portrait)

@@ -21,7 +21,7 @@ export class Director {
  resize(w,h){
    if(w<1||h<1)return
    const frame=this.frame=framing(w,h)
-   const cap=frame.portrait?673000:1470000
+   const cap=frame.portrait?1650000:1470000
    const res=this.dpr=Math.min(window.devicePixelRatio||1,Math.sqrt(cap/(w*h)),frame.portrait?2:1.65)
    this.canvas.width=Math.ceil(w*res);this.canvas.height=Math.ceil(h*res)
    this.ctx.setTransform(res,0,0,res,0,0)

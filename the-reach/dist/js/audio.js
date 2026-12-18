@@ -1,46 +1,76 @@
 import {smooth} from './camera.js'
-// Original, opt-in sound. The score and rush follow the playhead, including seeking.
+
+// Each sound has its own envelope so reversals and skipped flights can overlap tails.
+export function mix(mode,level){
+ const ocean=mode==='ocean'
+ return {
+   tide:ocean?.51*(1-.54*smooth(.1,.55,level))*(1-smooth(1.32,1.91,level)):0,
+   hand:mode==='hello'||(ocean&&level>=1.72)||(mode==='cv'&&level>=1.78)
+ }
+}
 export class Sound {
- start(){
-   const ac=this.audio=new AudioContext(),out=this.out=ac.createGain()
-   out.gain.value=0;out.connect(ac.destination)
-   const low=this.low=ac.createBiquadFilter()
-   low.type='lowpass';low.frequency.value=360;low.connect(out)
-   this.notes=[]
-   for(const hz of [110,165,220,277.18,329.63,493.88,659.25]){
-     const osc=ac.createOscillator(),level=ac.createGain()
-     osc.type='sine';osc.frequency.value=hz
-     level.gain.value=.001;osc.connect(level);level.connect(low);osc.start()
-     this.notes.push(level)
-   }
-   const noise=ac.createBuffer(1,2*ac.sampleRate,ac.sampleRate),data=noise.getChannelData(0)
-   for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1
-   const src=ac.createBufferSource(),filter=this.filter=ac.createBiquadFilter()
-   filter.type='bandpass';filter.Q.value=.8
-   src.buffer=noise;src.loop=true
-   this.air=ac.createGain()
-   src.connect(filter);filter.connect(this.air);this.air.connect(out);src.start()
+ constructor(){
+   this.channels=new Map()
+   this.files=new Map()
+   this.on=false
  }
  set(on){
-   if(!this.audio)this.start()
+   if(!this.ac){
+     const ac=this.ac=new (window.AudioContext||window.webkitAudioContext)()
+     for(const name of ['tiffany','tide','catch','signal']){
+       const file=fetch('./assets/audio/'+name+'.mp3?v=11').then(r=>r.arrayBuffer())
+         .then(bytes=>ac.decodeAudioData(bytes))
+         .catch(e=>{console.warn('Audio unavailable',name,e);return null})
+       this.files.set(name,file)
+     }
+   }
    this.on=on
-   if(on)this.audio.resume()
-   this.out.gain.setTargetAtTime(on?.38:0,this.audio.currentTime,.14)
+   if(on)this.ac.resume().catch(()=>{})
+   else for(const key of [...this.channels.keys()])this.fade(key,.045)
  }
- update(p,playing){
-   if(!this.audio||!this.on)return
-   const now=this.audio.currentTime
-   const fly=smooth(.37,.755,p)*(1-smooth(.757,.797,p))
-   const hit=Math.exp(-(((p-.807)*21)**2))
-   const sustain=playing?1:0
-   const values=[.089,.071,.052,.056,.034,.033,.035]
-   this.out.gain.setTargetAtTime(sustain*.38,now,.15)
-   this.air.gain.setTargetAtTime(.08+fly*.43,now,.12)
-   this.low.frequency.setTargetAtTime(440+480*fly+1400*hit,now,.12)
-   this.filter.frequency.setTargetAtTime(320+780*fly,now,.12)
-   this.notes.forEach((gain,i)=>{
-      const note=values[i]*smooth(.03+.074*i,.15+.084*i,p)
-      gain.gain.setTargetAtTime(note*(1-smooth(.925,1,p))+(i>3?hit*.12:0),now,.08)
-   })
+ fade(key,tau){
+   const track=this.channels.get(key)
+   if(!track)return
+   this.channels.delete(key)
+   if(!track.source)return
+   const now=this.ac.currentTime
+   track.gain.gain.setTargetAtTime(0,now,tau)
+   track.source.stop(now+tau*7)
+ }
+ async play(key,volume,attack,offset=0){
+   const track={volume}
+   this.channels.set(key,track)
+   const clip=await this.files.get(key)
+   if(!clip||this.channels.get(key)!==track||offset>=clip.duration)return
+   const ac=this.ac,source=track.source=ac.createBufferSource(),gain=track.gain=ac.createGain()
+   source.buffer=clip;source.loop=key==='tide'
+   source.connect(gain);gain.connect(ac.destination)
+   gain.gain.value=0
+   gain.gain.setTargetAtTime(track.volume,ac.currentTime,attack)
+   source.start(0,offset)
+ }
+ update(mode,level,position,playing){
+   if(!this.on)return
+   const {hand,tide}=mix(mode,level)
+   const voice=this.channels.get('tiffany')
+   if(mode==='intro'&&playing){
+     if(!voice)this.play('tiffany',.93,.025,position)
+   }else this.fade('tiffany',mode==='intro'?.02:.09)
+   const sea=this.channels.get('tide')
+   if(!tide)this.fade('tide',.42)
+   else if(!sea)this.play('tide',tide,.65)
+   else if(Math.abs(sea.volume-tide)>.002){
+     sea.volume=tide
+     sea.gain?.gain.setTargetAtTime(tide,this.ac.currentTime,.2)
+   }
+   if(mode!=='cv'||hand)this.fade('signal',.05)
+   else if(!this.channels.has('signal')&&level<.25)this.play('signal',.6,.008)
+   if(hand&&!this.channels.has('catch'))this.play('catch',.78,.19)
+   if(!hand&&(mode!=='cv'&&mode!=='ocean'||level<1.48))this.fade('catch',.34)
+ }
+ visibility(hidden){
+   if(!this.ac)return
+   if(hidden)this.ac.suspend().catch(()=>{})
+   else if(this.on)this.ac.resume().catch(()=>{})
  }
 }

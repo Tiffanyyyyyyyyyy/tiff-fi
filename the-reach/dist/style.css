@@ -13,7 +13,7 @@ svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke
 .sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 #stage{position:fixed;inset:0;isolation:isolate;width:100vw;min-height:0;height:100vh;height:100dvh;overflow:clip;background:#091622}
 #scene,.plate,.scrim{pointer-events:none;position:absolute;inset:0;width:100%;height:100%}
-.plate{background:linear-gradient(180deg,#06131f1f,transparent 50%),url(./assets/hand/day.webp) 70% 42%/cover no-repeat}
+#stage[data-mode=intro] .plate{background:linear-gradient(180deg,#06131f1f,transparent 50%),url(./assets/hand/day.webp) 70% 42%/cover no-repeat}
 #scene{display:block;visibility:hidden} #scene.live{visibility:visible} h1::first-letter{letter-spacing:-.018em}
 .scrim{background:linear-gradient(90deg,rgba(5,10,20,.37),rgba(7,12,22,.17) 38%,transparent 63%),linear-gradient(0deg,rgba(0,5,15,.58),transparent 21%,transparent 84%,rgba(0,5,12,.21))}
 header,footer,.intro{position:absolute;left:max(var(--margin),env(safe-area-inset-left));right:max(var(--margin),env(safe-area-inset-right))}
@@ -68,7 +68,7 @@ input[type=range]::-moz-range-thumb{width:8px;height:8px;border:none;border-radi
  #proof{font-size:1rem}
  #identity{margin-top:1rem}
  .scrim{background:linear-gradient(0deg,rgba(0,5,15,.56),transparent 22%,transparent 55%,rgba(3,10,20,.32) 74%,rgba(0,3,15,.25))}
- .plate{background-position:center,80% bottom;background-size:100% 100%,auto 74%;background-repeat:no-repeat;background-color:#101e2d}
+ #stage[data-mode=intro] .plate{background-position:center,80% bottom;background-size:100% 100%,auto 74%;background-repeat:no-repeat;background-color:#101e2d}
 }
 @media(max-width:660px){
  :root{--margin:6vw;--vertical:3.6vh}
@@ -355,3 +355,13 @@ html:has(#projectDetail[open]){overflow:hidden}
 @media(max-aspect-ratio:11/10){#slots button::before{left:var(--art-x);top:calc(50% + var(--art-y))}}
 #slots button{text-shadow:0 1px 3px #021423,0 0 5px #021423,0 0 12px #021423,0 0 18px #021423}
 #slots button::after{filter:drop-shadow(0 1px 3px #001423)}
+/* Keep the audio switch accessible beside the menu on every route. */
+#stage:not([data-mode=intro]) #sound{width:44px}
+#stage:not([data-mode=intro]) #soundText{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#stage.paper #sound .wave{color:#171317}
+#stage.paper #sound[aria-pressed=true] .wave{color:#a82c29}
+
+/* Only the initial loading frame may show the daylight photograph. */
+#stage:not([data-mode=intro]) .plate{display:none}
+#stage[data-mode=cv],#stage[data-mode=cv] #scene{background:#fac6d5}
+#stage:is([data-mode=ocean],[data-mode=hello]) #scene{background:#061e2a}

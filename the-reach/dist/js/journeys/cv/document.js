@@ -165,17 +165,39 @@ export function cvDocument(frame,data){
    sy+=cardH+16
  }
  const height=Math.max(h,Math.ceil(Math.max(ty,sy)+bottomBand+20))
- const dpr=Math.min(window.devicePixelRatio||1,1.75,Math.sqrt(5000000/(w*height)))
- const c=buffer(w*dpr,height*dpr);c.scale(dpr,dpr);paperFill(c,0,0,w,height)
- for(const op of ops)op(c)
- return {canvas:c.canvas,dpr,height,overflow:height-h,roles,tiles,links,topBand,bottomBand}
+ // Keep the text at display resolution without a phone-sized document
+ // exceeding the maximum canvas dimension. Render only nearby strips.
+ const dpr=mobile?Math.min(window.devicePixelRatio||1,2,Math.sqrt(1650000/(w*h))):
+    Math.min(window.devicePixelRatio||1,1.75,Math.sqrt(5000000/(w*height)))
+ const strips=new Map(),rows=mobile?Math.ceil(h*dpr):Math.ceil(height*dpr)
+ function strip(index){
+   if(!strips.has(index)){
+     if(strips.size>=3){
+       const oldest=strips.keys().next().value
+       strips.get(oldest).width=0
+       strips.delete(oldest)
+     }
+     const c=buffer(w*dpr,rows)
+     c.scale(dpr,dpr);c.translate(0,-index*rows/dpr)
+     paperFill(c,0,0,w,height)
+     for(const op of ops)op(c)
+     strips.set(index,c.canvas)
+   }
+   return strips.get(index)
+ }
+ return {strip,rows,dpr,height,overflow:height-h,roles,tiles,links,topBand,bottomBand}
 }
 // Render a scroll slice. Fixed masthead and navigation sit above an opaque strip,
 // so text never collides with the logo or the gold cube during scrolling.
 export function paintCvSlice(c,doc,frame,offset=0,y=0){
- const {w,h}=frame,{canvas,dpr,overflow,topBand,bottomBand}=doc
+ const {w,h}=frame,{strip,rows,dpr,overflow,topBand,bottomBand}=doc
  const z=clamp(offset,0,overflow)
- c.drawImage(canvas,0,z*dpr,w*dpr,h*dpr,0,y,w,h)
+ const start=Math.round(z*dpr),end=start+Math.round(h*dpr)
+ for(let pos=start;pos<end;){
+   const local=pos%rows,n=Math.min(end-pos,rows-local)
+   c.drawImage(strip(Math.floor(pos/rows)),0,local,w*dpr,n,0,y+(pos-start)/dpr,w,n/dpr)
+   pos+=n
+ }
  if(z>0)paperFill(c,0,y,w,topBand)
  paperFill(c,0,y+h-bottomBand,w,bottomBand)
 }
