@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en"><head>
+  <base href="/">
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#07101c">
+  <title>Tiff.fi — Tiffany Wong</title>
+  <meta name="description" content="Tiffany Wong, founder and product builder. The Reach is an interactive journey through space to a lighthouse coast and rose dunes.">
+  <link rel="icon" href="./assets/sun.svg">
+  <link rel="preload" href="./lib/grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./assets/hand/day.webp" as="image" fetchpriority="high">
+  <link rel="stylesheet" href="./style.css">
+  <script>if(/^\/(projects|cv|hello)(\/|$)/.test(location.pathname)) document.documentElement.classList.add('loadingRoute')</script>
+</head>
+<body>
+<main>
+ <section id="stage" data-mode="intro" aria-label="The Reach">
+   <div class="plate" aria-hidden="true"></div>
+   <canvas aria-hidden="true" id="scene"></canvas>
+   <div class="scrim"></div>
+   <header>
+     <a class="wordmark" href="/" aria-label="Tiff.fi home"><img src="./assets/sun.svg" width="34" height="34" alt="">Tiff.fi</a>
+     <div class="tools">
+       <button class="sound" id="sound" aria-pressed="false" hidden title="Toggle sound">
+         <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span id="soundText">Sound off</span>
+       </button>
+       <button hidden id="tune" title="Tune the experience" aria-label="Tune the experience" aria-controls="settings" aria-expanded="false">
+       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h4m4 0h12M2 12h12m4 0h4M2 18h6m4 0h10"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg></button>
+     </div>
+   </header>
+   <div class="intro">
+    <h1 id="name">Tiffany Wong</h1>
+    <p id="identity">Founder &amp; product builder</p>
+    <p id="proof">Helped grow Revolut Kids &amp; Teens to 8M+ users.</p>
+   </div>
+   <p class="sr">Sunlight falls between the fingers of an outstretched hand. The hand breaks into pixels and flies through a star field. The growing sun reveals five planets. Choose Projects to descend to a hidden ocean gallery or CV to visit the pink planet. The lighthouse beam falls into an open palm at the seabed. On the CV planet, the page gathers into a hand above rose dunes.</p>
+   <footer id="transport" hidden>
+     <div class="time">
+       <button id="play" aria-label="Pause" title="Pause">
+        <svg class="pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.8 4.5h3.3v15H6.8zM14 4.5h3.3v15H14z"/></svg>
+        <svg class="start" viewBox="0 0 24 24" aria-hidden="true"><path d="m7.4 4 12 8-12 8Z"/></svg>
+        <svg class="retry" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2.25 6.6M4 4.7V11h6"/></svg>
+       </button>
+       <input aria-label="Opening position" type="range" min="0" max="1000" value="0" step="1" id="timeline">
+       <span class="track">The Reach</span>
+     </div>
+     <button id="skip"><span>Skip intro</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5.5 5.5 10 6.5-10 6.5zM18.5 5.5v13"/></svg></button>
+   </footer>
+   <section id="orbits" aria-label="Choose a planet" hidden></section>
+   <nav id="destinations" aria-label="Explore" hidden>
+     <button id="replayOrbit" aria-label="Replay opening" title="Replay opening"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2.25 6.6M4 4.7V11h6"/></svg></button>
+     <span id="links"></span><a href="/hello" id="hello">Say hi <span aria-hidden="true">↗</span></a>
+   </nav>
+   <button id="land" hidden>Skip flight <span aria-hidden="true">→</span></button>
+   <div class="sr" id="announce" role="status"></div>
+   <section id="coast" aria-label="Projects" hidden>
+     <div id="coastTitle" hidden>
+        <h2>Projects</h2>
+        <button id="dive">View gallery</button>
+     </div>
+     <section id="gallery" aria-labelledby="galleryTitle" hidden>
+        <h2 id="galleryTitle" tabindex="-1">Projects</h2>
+        <ol id="slots"></ol>
+     </section>
+     <button id="depthLink" hidden>Seabed</button>
+   </section>
+   <section id="cvPage" aria-label="Curriculum vitae" hidden>
+     <div class="cvText">
+       <h2>Tiffany Wong</h2>
+       <h3 id="cvHeading" tabindex="-1">Curriculum vitae</h3>
+       <h4>Timeline</h4>
+       <ol><li>Year, Role</li><li>Year, Role</li><li>Year, Role</li><li>Year, Role</li></ol>
+       <h4>Exhibits</h4>
+       <ol><li>Exhibit 01</li><li>Exhibit 02</li><li>Exhibit 03</li><li>Exhibit 04</li><li>Exhibit 05</li><li>Exhibit 06</li></ol>
+     </div>
+     <button id="cvTimeline" aria-label="Curriculum vitae" title="View timeline"></button>
+     <button id="cvCube" aria-label="Say hi from the CV" title="Say hi"><span>Say hi</span></button>
+     <button id="cvBack" hidden>Timeline</button>
+   </section>
+   <section id="contact" hidden>
+     <h2 id="contactTitle" tabindex="-1">Say hi.</h2>
+     <div id="addresses"></div>
+     <div id="review"></div>
+   </section>
+   <a href="/?orbit" id="return" hidden><span aria-hidden="true">←</span> Back to orbit</a>
+   <aside id="settings" aria-label="Tune the experience" hidden>
+     <div class="panelHead"><h2>The Reach</h2><button id="close" aria-label="Close controls"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button></div>
+     <div class="motion"><label for="motion">Reduced motion</label><input type="checkbox" id="motion"></div>
+     <div id="sliders"></div>
+     <div class="panelFoot"><button id="reset">Reset</button><button id="again">Replay</button></div>
+   </aside>
+ </section>
+ <div id="zones" aria-hidden="true" hidden></div>
+</main>
+<script type="module" src="./js/main.js"></script></body></html>

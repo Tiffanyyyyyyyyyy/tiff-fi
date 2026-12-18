@@ -1,0 +1,205 @@
+import {paper} from './paper.js'
+import {Receiver,cube} from '../../receiver.js'
+import {loadImage,fromDepth} from '../../ending.js'
+import {buffer,glow,hash} from '../../light.js'
+import {clamp,mix,smooth} from '../../camera.js'
+
+export async function prepare(){
+ const [sky,skin,neon]=await Promise.all([
+   loadImage('../cv/dunes.webp'),loadImage('../cv/rose.webp'),loadImage('palm-neon.webp'),
+   document.fonts.load('500 80px Grotesk'),document.fonts.load('16px Plex')
+ ])
+ return new Resume(sky,skin,neon)
+}
+
+export function pin({w,h}){
+ const mobile=w/h<=1.1
+ const margin=mobile?.06*w:Math.min(84,Math.max(24,.04*w))
+ const x=w-margin-18,y=(h<540?13:mobile?.036*h:Math.min(66,Math.max(20,.046*h)))+16
+ return {x,y,size:mobile||h<540?11.3:Math.min(20,Math.max(14,w*.01265))}
+}
+
+function raster(canvas,nx,ny,blur=true){
+ const c=buffer(nx,ny,true)
+ c.imageSmoothingEnabled=blur
+ if(blur)c.imageSmoothingQuality='high'
+ c.drawImage(canvas,0,0,nx,ny)
+ return c
+}
+
+// Assign each paper cell to a nearby region of the hand. Recursively
+// partitioning both point clouds preserves local shapes during the pull.
+function pair(src,dst){
+ if(src.length===1){
+   src[0].dest=dst[0]
+   return
+ }
+ let l=Infinity,t=Infinity,r=-Infinity,b=-Infinity
+ for(const {x,y} of dst){l=Math.min(l,x);t=Math.min(t,y);r=Math.max(r,x);b=Math.max(b,y)}
+ const compare=r-l>b-t?(a,b)=>a.x-b.x:(a,b)=>a.y-b.y
+ src.sort(compare);dst.sort(compare)
+ const n=src.length>>1
+ pair(src.slice(0,n),dst.slice(0,n))
+ pair(src.slice(n),dst.slice(n))
+}
+
+export class Resume{
+ constructor(sky,skin,neon){
+   this.id='cv'
+   this.receiver=new Receiver(neon,skin,sky)
+ }
+ resize(frame){
+   this.frame=frame;this.receiver.resize(frame)
+   this.pages=paper(frame);this.pin=pin(frame)
+   this.raster=null;this.pixels=null
+ }
+ // Match the colour of the incoming planet first, then resolve groups of
+ // progressively smaller tiles across the page from left to right.
+ approach(scene,trip){
+   if(trip<.435)return
+   if(this.frame!==scene.frame)this.resize(scene.frame)
+   const {ctx,frame:{w,h},canvas}=scene
+   const nx=Math.max(12,Math.round(w/Math.min(w/16,h/15,56))),ny=Math.round(nx*h/w)
+   if(!this.raster){
+     this.raster=[1,2,4,8,16].map(k=>raster(this.pages.cover,nx*k,ny*k,false).canvas)
+     this.raster.push(this.pages.cover)
+     this.landing=raster(canvas,nx,ny,false)
+   }
+   ctx.save()
+   ctx.imageSmoothingEnabled=false
+   if(trip<.78){
+     this.landing.drawImage(canvas,0,0,nx,ny)
+     ctx.globalAlpha=smooth(.435,.56,trip)
+     ctx.drawImage(this.landing.canvas,0,0,w,h)
+   }
+   const sharp=new Path2D()
+   let resolving=false
+   for(let x=0;x<nx;x++)for(let y=0;y<ny;y++){
+     const d=.71*x/nx+.29*hash(71*x+y*381)
+     const opacity=smooth(.478+d*.158,.597+d*.18,trip)
+     if(!opacity)continue
+     const k=Math.floor(5*smooth(.552+d*.19,.779+d*.2,trip))
+     if(k===5){
+       sharp.rect(x*w/nx,y*h/ny,w/nx+.6,h/ny+.6)
+       resolving=true;continue
+     }
+     const image=this.raster[k],dx=image.width/nx,dy=image.height/ny
+     ctx.globalAlpha=opacity
+     ctx.drawImage(image,x*dx,y*dy,dx,dy,x*w/nx,y*h/ny,w/nx+.34,h/ny+.34)
+   }
+   ctx.imageSmoothingEnabled=true
+   if(resolving){
+     ctx.save()
+     if(trip<.98)ctx.clip(sharp)
+     ctx.globalAlpha=1
+     ctx.drawImage(this.pages.cover,0,0,w,h)
+     ctx.restore()
+   }
+   ctx.globalAlpha=smooth(.796,.94,trip)
+   const {x,y,size}=this.pin
+   cube(ctx,x,y,size,.79,.285,.25)
+   ctx.restore()
+ }
+ compose(scene,page,still){
+   const {ctx,frame:{w,h}}=scene
+   const {cover,body}=this.pages
+   ctx.save()
+   if(page<1)ctx.drawImage(cover,0,still?0:-Math.floor(page*h),w,h)
+   if(page>0){
+     if(still)ctx.globalAlpha=page
+     ctx.drawImage(body,0,still?0:Math.floor(h*(1-page)),w,h)
+   }
+   ctx.restore()
+ }
+ plan(){
+   this.receiver.init()
+   const {w,h}=this.frame,{cells,end}=this.receiver
+   const targets=cells.filter(cell=>end.left+cell.x*end.unit<w+5&&end.top+cell.y*end.unit<h+5)
+   const nx=Math.max(1,Math.floor(Math.sqrt(targets.length*w/h))),ny=Math.floor(targets.length/nx)
+   const read=raster(this.pages.body,nx,ny)
+   const pixels=read.getImageData(0,0,nx,ny).data
+   const items=[],dest=[]
+   for(let i=0;i<nx*ny;i++){
+     const x=(i%nx+.5)*w/nx,y=(Math.floor(i/nx)+.5)*h/ny,k=hash(i*761+14)
+     const seed=hash(i*313+17)
+     const delay=.075*(1-x/w)+.084*seed
+     items.push({x,y,delay,k,seed,r:pixels[4*i],g:pixels[4*i+1],b:pixels[4*i+2]})
+     const cell=targets[Math.floor(i*targets.length/(nx*ny))]
+     dest.push({x:end.left+cell.x*end.unit,y:end.top+cell.y*end.unit,cell})
+   }
+   pair(items.slice(),dest)
+   items.sort((a,b)=>a.dest.cell.z-b.dest.cell.z)
+   this.pixels={nx,ny,items,sample:read.canvas,
+     levels:[4,2].map(f=>raster(this.pages.body,nx*f,ny*f,false).canvas)}
+ }
+ gather(scene,q){
+   const {receiver:hand}=this
+   const {ctx,frame:{w,h}}=scene
+   if(!this.pixels)this.plan()
+   const {items,nx,ny,sample,levels}=this.pixels
+   const {left,top,unit}=hand.end
+   hand.background(scene)
+   ctx.save()
+   if(q<.202){
+     const source=this.pages.body
+     ctx.imageSmoothingEnabled=false
+     ctx.drawImage(source,0,0,w,h)
+     for(const [i,level] of [...levels,sample].entries()){
+       ctx.globalAlpha=smooth(.009+i*.052,.068+i*.052,q)
+       ctx.drawImage(level,0,0,w,h)
+     }
+   }
+   if(q>.174&&q<.807){
+     ctx.imageSmoothingEnabled=true
+     const side=w/nx
+     const light=smooth(.21,.49,q)*(1-smooth(.54,.8,q))
+     glow(ctx,hand.end.x,hand.end.y,w*.46,'244,12,141',.34*light)
+     const fade=1-smooth(.72,.807,q)
+     ctx.globalAlpha=fade
+     for(const a of items){
+       const {dest,k,seed,delay}=a,c=dest.cell
+       const p=clamp((q-.191-delay)/.432),pull=smooth(0,1,p)
+       const arc=Math.sin(Math.PI*pull)
+       // In each band particles fan out slightly in depth, arc past their
+       // common focus and fall into the silhouette without rotating the hand.
+       const spread=arc*(.21+.79*k)
+       const x=mix(a.x,dest.x,pull)+w*spread*(.118*Math.sin(seed*6.28)-.079*Math.cos(a.y/h*6))
+       const y=mix(a.y,dest.y,pull)+h*spread*(.153*Math.cos(k*6.28)-.16+.143*Math.sin(a.x/w*5.7))
+       const sz=mix(side+1.1,10*unit,pull)*(1-arc*(.26+.56*seed))
+       const tone=smooth(.05,.825,pull)
+       const blue=47*arc*seed
+       ctx.fillStyle='rgb('+Math.floor(mix(a.r,c.r,tone))+','+Math.floor(mix(a.g,c.g,tone))+','+Math.floor(mix(a.b,c.b,tone)+blue)+')'
+       ctx.fillRect(x-.5*sz,y-.5*sz,sz,sz)
+       if(k>.88&&arc>.2)glow(ctx,x,y,sz*3.85,'255,68,145',.56*arc)
+     }
+   }
+   ctx.globalAlpha=smooth(.654,.809,q)
+   if(q>.654)ctx.drawImage(hand.face,left+660*unit,top+290*unit,1020*unit,540*unit)
+   ctx.restore()
+ }
+ draw(scene,t,page,q,material,still,contact=0){
+   if(this.frame!==scene.frame)this.resize(scene.frame)
+   const {ctx}=scene,hand=this.receiver
+   const {x,y,size}=this.pin
+   if(still){
+     if(q<1)this.compose(scene,page,true)
+     if(q>0)fromDepth(scene,hand.skin,3,q,undefined,1,true)
+     if(q<1){
+       ctx.save();ctx.globalAlpha=1-q;cube(ctx,x,y,size,.79,.285,.25);ctx.restore()
+     }
+     return
+   }
+   if(!this.pixels&&page===1&&q===0)this.plan()
+   if(q===1){
+     if(material<1)hand.background(scene)
+     hand.finish(scene,t,material,contact)
+     return
+   }
+   if(!q)this.compose(scene,page,false)
+   else this.gather(scene,q)
+   const fall=clamp((q-.482)/.518),arc=Math.sin(Math.PI*fall)
+   const u=mix(x,hand.end.x,1-(1-fall)**1.53),v=mix(y,hand.end.y,fall*fall)
+   const scale=mix(size,58.4*hand.end.unit,smooth(0,1,fall))
+   cube(ctx,u,v,scale,.79+.14*Math.sin(t*1.28)*(1-smooth(0,.74,fall))+.39*arc,.285+.18*arc,.23+.77*fall)
+ }
+}

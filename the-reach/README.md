@@ -1,0 +1,37 @@
+# Tiff.fi · The Reach
+
+The committed dist folder is ready to serve at a site root. For local review run `python3 -m http.server 8000 --directory dist` and open http://localhost:8000/?orbit. The site needs an HTTP server for modules and textures. No build is needed to run it.
+
+Use `node --test` for the camera, projection, material, content, scrolling and navigation checks. After changing the shared HTML, refresh the copies in the three route directories. Running `npm ci` and `npm run build` also refreshes the vendored Three.js core and fonts.
+
+## Review the journeys
+
+- /?replay plays the 7.4 second opening. Sound is optional. The playback bar has pause, replay, skip and scrubbing controls.
+- /?at=.78 holds the reaching hand as it passes the sun.
+- /?orbit starts at the planets. Choose a planet with a pointer or Tab and Enter. Skip flight takes you to its destination.
+- /projects opens the lighthouse coast. View gallery moves 0.82 viewport heights and Seabed takes you down to the hand. Both also respond to normal document scrolling.
+- /cv opens the cover. Curriculum vitae leads to four role placeholders and six graphic placeholders. The gold cube leads to the rose dunes. A scroll past the timeline triggers the same ending. Timeline returns to the page.
+- /hello and the link in orbit always open the underwater hand.
+- /?reduce&replay and the system reduced motion preference use still compositions and crossfades. The switch in the tuning panel overrides motion for the current page session.
+
+## Art direction
+
+The panel at top right has 27 controls. Parameters live in dist/js/camera.js.
+
+- Planet flight takes 3.85 seconds for Earth and about 3.6 for CV. Coast reveal overlaps the last part of the flight and continues with the same projection and clock. Earth reflection controls the strength of the mirrored limb.
+- Dive length defaults to 1×. All three labels are available together between 0.6 and 1.2 viewport heights. The seabed is two viewport heights below the coast.
+- Beacon trail controls the length of the gold streak. The path in dist/js/journeys/ocean/beacon.js uses separate portrait and landscape curves, with the same tower and palm anchors as the scene.
+- CV gather defaults to 2.15 seconds. The exit samples the timeline into cells, pairs them spatially with the palm and moves each one through an arc. The last part of the movement drops the independent cube into the new silhouette.
+- Hand transition controls 1.8 seconds of skin reveal after a short hold. Palm light adjusts the gold spill. The two endings share a pose and use different photographed backdrops.
+
+## Content
+
+Edit dist/content.json for identity, contact, planet settings and journeys. The email placeholder stays inactive until contact.email is populated. Contact also accepts linkedin, booking and review. Keep static headings in dist/index.html in sync.
+
+The three objects in journeys.ocean.slots deliberately have project set to null. The sculptures correspond to the slots in order. The CV graphics and placeholder labels are in dist/js/journeys/cv/paper.js. The semantic text lives in dist/index.html.
+
+## Rendering
+
+Three.js handles the opening hand, camera, sphere intersections, star field, gallery geometry, cube and motion curve. A custom Canvas 2D renderer projects these geometries and bounds pixel work. The terrain is a continuous elevation mesh centred on a fictional lighthouse. The source generator in tools/terrain.cpp recreates dist/assets/coast/headland.bin. The renderer caches the detailed final shore and only recalculates it while moving. The sky is reflected in the ripples. A reversible, refracting waterline separates air and sea. The sky and waves stop rendering under the surface.
+
+The photo-style opening, skies, nebula, ocean, dunes and receiving hands were generated for this project. The photo and voxel materials share landmarks in a 1672 × 941 reference frame. Adjust dist/js/receiver.js and dist/js/ending.js when changing the pose or the cube position. All assets are local. No video file is played by the site.
