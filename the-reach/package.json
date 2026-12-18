@@ -1,0 +1,5 @@
+{
+  "name": "tiff-fi", "version": "0.1.0", "private": true, "type": "module",
+  "scripts": { "build": "node bundle.mjs" },
+  "dependencies": {"three": "0.180.0", "@fontsource-variable/space-grotesk": "5.2.8", "@fontsource/ibm-plex-mono": "5.2.6"}
+}

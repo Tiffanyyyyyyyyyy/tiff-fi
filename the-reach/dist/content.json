@@ -1,0 +1,75 @@
+{
+  "identity": {
+    "brand": "Tiff.fi",
+    "name": "Tiffany Wong",
+    "line": "Founder & product builder",
+    "proof": "Helped grow Revolut Kids & Teens to 8M+ users."
+  },
+  "planets": [
+    {
+      "id": "projects",
+      "name": "Projects",
+      "surface": "earth",
+      "state": "glowing",
+      "journey": "ocean"
+    },
+    {
+      "id": "cv",
+      "name": "CV",
+      "surface": "pearl",
+      "state": "glowing",
+      "journey": "cv"
+    },
+    {
+      "id": "luna",
+      "name": "Luna",
+      "surface": "basalt",
+      "state": "dormant",
+      "journey": null
+    },
+    {
+      "id": "io",
+      "name": "Io",
+      "surface": "umber",
+      "state": "dormant",
+      "journey": null
+    },
+    {
+      "id": "rhea",
+      "name": "Rhea",
+      "surface": "ice",
+      "state": "dormant",
+      "journey": null
+    }
+  ],
+  "journeys": {
+    "ocean": {
+      "path": "/projects",
+      "slots": [
+        {
+          "placeholder": "Project 01",
+          "project": null
+        },
+        {
+          "placeholder": "Project 02",
+          "project": null
+        },
+        {
+          "placeholder": "Project 03",
+          "project": null
+        }
+      ]
+    },
+    "cv": {
+      "path": "/cv",
+      "exhibits": []
+    }
+  },
+  "contact": {
+    "email": "",
+    "linkedin": "",
+    "booking": "",
+    "review": null
+  },
+  "agents": []
+}
