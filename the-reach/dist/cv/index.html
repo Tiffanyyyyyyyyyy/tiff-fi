@@ -32,7 +32,9 @@
      <nav id="siteMenu" aria-label="Main navigation" hidden>
        <a href="/cv" data-destination="cv">CV <span aria-hidden="true">↗</span></a>
        <a href="/projects" data-destination="ocean">Projects <span aria-hidden="true">↗</span></a>
-       <a href="mailto:hello@tiff.fi" id="menuHello">Say hi <span aria-hidden="true">↗</span></a>
+       <a href="/hello" id="menuHello" data-destination="hello">Say hi <span aria-hidden="true">↗</span></a>
+       <a href="mailto:hello@tiff.fi" id="menuEmail">hello@tiff.fi</a>
+       <a href="https://www.linkedin.com/in/tiffany-hy-wong/" id="menuLinkedIn" target="_blank" rel="noopener noreferrer">LinkedIn</a>
        <button id="copyEmail" type="button" title="Copy email address"><span>hello@tiff.fi</span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="1"/><path d="M16 5V4H4v12h1"/></svg></button>
        <span id="copyStatus" class="sr" role="status"></span>
      </nav>
@@ -40,7 +42,7 @@
    <div class="intro">
     <h1 id="name">Tiffany Wong</h1>
     <p id="identity">I build products.</p>
-    <p id="proof">Helped scale Revolut Kids &amp; Teens from 500k to 8m+ users.</p>
+    <p id="proof">Just for fun.</p>
    </div>
    <p class="sr">Sunlight falls between the fingers of an outstretched hand. The hand breaks into pixels and flies through a star field. The growing sun reveals five planets. Choose Projects to descend to a hidden ocean gallery or CV to visit the pink planet. The lighthouse beam falls into an open palm at the seabed. On the CV planet, the page gathers into a hand above rose dunes.</p>
    <footer id="transport" hidden>
@@ -58,24 +60,26 @@
    <section id="orbits" aria-label="Choose a planet" hidden></section>
    <nav id="destinations" aria-label="Explore" hidden>
      <button id="replayOrbit" aria-label="Replay opening" title="Replay opening"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2.25 6.6M4 4.7V11h6"/></svg></button>
-     <span id="links"></span><a href="mailto:hello@tiff.fi" id="hello">Say hi <span aria-hidden="true">↗</span></a>
+     <a href="/hello" id="hello">Say hi <span aria-hidden="true">↗</span></a>
    </nav>
    <button id="land" hidden>Skip flight <span aria-hidden="true">→</span></button>
    <div class="sr" id="announce" role="status"></div>
    <section id="coast" aria-label="Projects" hidden>
      <div id="coastTitle" hidden>
         <h2>Projects</h2>
-        <button id="dive">View gallery</button>
      </div>
+     <button id="dive" class="scrollArrow" aria-label="Scroll to gallery" title="Scroll to gallery" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></button>
      <section id="gallery" aria-labelledby="galleryTitle" hidden>
         <h2 id="galleryTitle" tabindex="-1">Projects</h2>
         <ol id="slots"></ol>
      </section>
-     <button id="depthLink" hidden>Seabed</button>
+     <button id="depthLink" class="scrollArrow upArrow" aria-label="Back to top" title="Back to top" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V4m-7 7 7-7 7 7"/></svg></button>
    </section>
    <section id="cvPage" aria-label="Curriculum vitae" hidden>
      <div class="cvText">
+       <p>Hong Kong → London → Dubai</p>
        <h2>Tiffany Wong</h2>
+       <p>Builder, reader, asker of too many questions.</p>
        <h3 id="cvHeading" tabindex="-1">Curriculum vitae</h3>
        <p>Explore my career timeline and selected work.</p>
      </div>
@@ -85,15 +89,17 @@
        <div id="cvRoles" role="group" aria-label="Linked career timeline entries"></div>
        <div id="cvExhibits" role="group" aria-label="Selected work"></div>
      </div>
-     <button id="cvTimeline" aria-label="Curriculum vitae" title="View timeline"></button>
+     <a id="cvProfileLink" target="_blank" rel="noopener noreferrer" href="https://www.linkedin.com/in/tiffany-hy-wong/" aria-label="LinkedIn profile"><span class="sr">LinkedIn profile</span></a>
+     <button id="cvTimeline" class="scrollArrow" aria-label="Scroll to timeline" title="Scroll to timeline"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></button>
      <button id="cvCube" aria-label="Continue to the receiving hand" title="Continue"><span>Continue</span></button>
-     <button id="cvBack" hidden>Timeline</button>
+     <button id="cvBack" class="scrollArrow upArrow" aria-label="Back to top" title="Back to top" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V4m-7 7 7-7 7 7"/></svg></button>
    </section>
    <section id="contact" hidden>
      <h2 id="contactTitle" tabindex="-1"><a id="contactHello" href="mailto:hello@tiff.fi">Say hi.</a></h2>
      <div id="addresses"></div>
      <div id="review"></div>
    </section>
+   <div id="bottomFade" aria-hidden="true" hidden></div>
    <a href="/?orbit" id="return" hidden><span aria-hidden="true">←</span> Back to orbit</a>
    <aside id="settings" aria-label="Tune the experience" hidden>
      <div class="panelHead"><h2>The Reach</h2><button id="close" aria-label="Close controls"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button></div>

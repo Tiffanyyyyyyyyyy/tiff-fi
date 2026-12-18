@@ -1,5 +1,5 @@
 import {buffer} from '../../light.js'
-import {paperTexture,rose} from './palette.js'
+import {paperTexture,paperFill,rose} from './palette.js'
 import {coverLayout} from './cube-journey.js'
 import {smooth,mix} from '../../camera.js'
 import {cvDocument,paintCvSlice} from './document.js'
@@ -47,7 +47,7 @@ function globe(c,x,y,size){
 }
 
 export function paper(frame,data){
- const {w,h}=frame,{tall,margin,font,first,left,globe:graphic}=coverLayout(frame)
+ const {w,h}=frame,{tall,margin,font,first,left,width,eyebrow,globe:graphic}=coverLayout(frame)
  const dpr=Math.min(window.devicePixelRatio||1,Math.sqrt(2150000/(w*h)))
  const make=()=>{
    const c=buffer(w*dpr,h*dpr)
@@ -55,17 +55,49 @@ export function paper(frame,data){
    return c
  }
  const cover=make(),base=make(),body=make()
- text(base,'Tiffany',left,first,font,-.064,500)
- text(base,'Wong',left,first+.86*font,font,-.064,500)
- const linkY=tall?h*.848:Math.min(h*.831,h-76),size=Math.max(18,Math.min(.044*h,w*(tall?.054:.025)))
- const len=text(base,'Curriculum vitae',margin,linkY,size,-.043)
- const x=margin+len+size*.84
- line(base,x,linkY-size*.71,x,linkY,ink,1.55)
- for(const sign of [-1,1])line(base,x+sign*size*.26,linkY-size*.26,x,linkY,ink,1.55)
+ const size=Math.max(11,Math.min(14,w*.026)),tight=h<650
+ function arrowText(c,value,x,y,px,track=-.02,weight=500,face='Grotesk'){
+   let pos=x
+   for(const s of value.split(/(→|↗)/)){
+     if(s==='→'||s==='↗'){
+       const a=pos+px*.10,b=y-px*.35,len=px*.55
+       const ex=a+len,ey=s==='↗'?b-len*.55:b
+       line(c,a,b,ex,ey,ink,Math.max(1,px*.075))
+       if(s==='→'){line(c,ex,ey,ex-len*.30,ey-len*.30,ink,1.25);line(c,ex,ey,ex-len*.30,ey+len*.30,ink,1.25)}
+       else{line(c,ex,ey,ex-len*.42,ey,ink,1.25);line(c,ex,ey,ex,ey+len*.42,ink,1.25)}
+       pos+=px*.82
+     }else if(s)pos+=text(c,s,pos,y,px,track,weight,face)
+   }
+   return pos-x
+ }
+ // Use the canvas's measured width for the one-line name.
+ base.font='500 '+font+'px Grotesk, Arial, sans-serif'
+ base.letterSpacing=(-.058*font)+'px'
+ const fitted=Math.min(font,font*width/Math.max(1,base.measureText(data.profile.name).width))
+ arrowText(base,data.profile.eyebrow,left,eyebrow,size,0,400,'Plex')
+ text(base,data.profile.name,left,first,fitted,-.058,500)
+ const tagSize=Math.max(15,Math.min(tall?19:26,h*(tall?.026:.038),w*.049))
+ const tagY=first+Math.min(32,h*.05)+tagSize*.72
+ function wrap(value,px,max,weight=400){
+   base.font=weight+' '+px+'px Grotesk, Arial, sans-serif';base.letterSpacing='0px'
+   const out=[];let line=''
+   for(const word of value.split(' ')){
+     const next=line?line+' '+word:word
+     if(line&&base.measureText(next).width>max){out.push(line);line=word}else line=next
+   }
+   if(line)out.push(line)
+   return out
+ }
+ const tags=wrap(data.profile.tagline,tagSize,width,500)
+ tags.forEach((row,i)=>text(base,row,left,tagY+i*tagSize*1.24,tagSize,-.023,500))
+ const linkY=tagY+(tags.length-1)*tagSize*1.24+(tight?24:30)
+ const linkSize=Math.max(14,Math.min(17,w*.043))
+ const len=arrowText(base,'LinkedIn ↗',left,linkY,linkSize,0,500)
+ line(base,left,linkY+3,left+len,linkY+3,ink,1)
  cover.drawImage(base.canvas,0,0,w,h)
  globe(cover,graphic.x,graphic.y,graphic.size)
  paperTexture(cover,0,0,w,h);paperTexture(base,0,0,w,h)
- const link={x:margin,y:linkY-size*.35-23,w:len+size*1.44}
+ const link={x:margin-4,y:linkY-linkSize-8,w:len+12,h:35}
  const document=cvDocument(frame,data)
  // The closing frame is a crop of exactly what the visitor sees at the
  // bottom of the editorial document. The pixel sampler receives it unchanged.
@@ -86,4 +118,6 @@ export function paintCoverMotion(ctx,pages,frame,page){
  ctx.globalAlpha=1-smooth(.84,1,page)
  globe(ctx,x,y,size)
  ctx.restore()
+ // Keep the scrolling cover copy behind the fixed masthead.
+ if(shift<0&&seam>0)paperFill(ctx,0,0,w,Math.min(seam,pages.topBand))
 }

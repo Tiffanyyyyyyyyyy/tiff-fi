@@ -83,8 +83,8 @@ export function shot(frame,p,clock,config,mouse){
  const starX=mix(sunX,mix(vanX,catchX,fly),lift)
  const starY=mix(sunY,mix(vanY,catchY,fly),lift)
  const startX=w*(portrait?.723:.815),startY=h*(portrait?.824:.814)
- const restX=w*(portrait?.798:.83)+mx*17*unit
- const restY=h*(portrait?.862:.854)+(my*12+float*4)*unit
+ const restX=w*(portrait?.38:.83)+mx*17*unit
+ const restY=h*(portrait?.79:.854)+(my*12+float*4)*unit
  const originX=mix(sunX,mix(startX,mix(catchX+39*scale,restX,end),fly),lift)
  const originY=mix(sunY,mix(startY,mix(catchY+107*scale,restY,end),fly),lift)
  const sunRadius=mix(16*fit*zoom,(22+56*fly+(portrait?3:26)*arrival)*config.sun*unit,smooth(.275,.496,p))

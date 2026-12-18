@@ -32,21 +32,17 @@ export function cvExhibits(data){
    a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label',label)
    parent.append(a)
  }
- if(data.profile.linkedin)externalLink(links,data.profile.linkedin,'LinkedIn profile','cvHit cvLink')
  for(const e of data.credentials)if(e.url&&e.linkLabel)externalLink(links,e.url,e.linkLabel+' — '+e.text,'cvHit cvLink')
  // A selectable text equivalent is available to assistive technologies even
  // while its corresponding paper section is outside the current scroll slice.
  const semantic=$('cvSemantic')
- semantic.append(el('h3',data.profile.name),el('p',data.profile.tagline))
- const stat=el('ul')
- for(const s of data.stats)stat.append(el('li',s.value+' '+s.description))
- semantic.append(stat,el('h3','Timeline'))
+ semantic.append(el('h3','Timeline'))
  const list=el('ol')
  for(const e of data.timeline)list.append(el('li',[e.group,e.when,e.company,e.title,e.description].filter(Boolean).join('. ')))
  semantic.append(list,el('h3','Credentials & research'))
  for(const e of data.credentials)semantic.append(el('p',[e.label,e.text,e.description].filter(Boolean).join(' · ')))
  semantic.append(el('h3','Selected work'))
- for(const e of cases)semantic.append(el('p',e.title+' · '+e.sections.map(s=>s.label+': '+s.text).join('. ')))
+ for(const e of cases)semantic.append(el('p',e.title+' · '+e.preview))
  function open(index){
    if(index<0||index>=cases.length)return
    selected=index

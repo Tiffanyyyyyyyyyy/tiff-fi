@@ -2,7 +2,7 @@ import {span,galleryStop,materialAt,cues,placement,tiltAge} from './journeys/oce
 import {advance} from './scroll.js'
 import {Director} from './director.js'
 import {clamp,smooth,defaults,settingsSpec} from './camera.js'
-import {Sound} from './audio.js'
+import {Sound,getMuted,saveMuted} from './audio.js'
 import {Orbit,layout} from './orbit.js'
 import {fromDepth,preparePalm} from './ending.js'
 import {buffer} from './light.js'
@@ -16,6 +16,7 @@ const stage=$('stage'),intro=document.querySelector('.intro')
 const params=new URLSearchParams(location.search)
 const preference=matchMedia('(prefers-reduced-motion: reduce)')
 const settings={...defaults},sound=new Sound()
+let muted=getMuted(),proofTimer
 let reduced=preference.matches||params.has('reduce'),progress=0,clock=0,playing=true
 let last=0,frameRequest=0,dirty=true,ready=false,average=0,quality=1,samples=0
 let cvControls,orbit,content,mode='intro',time=0,selected=-1,journey=null,serial=0,skipFlight=false
@@ -65,21 +66,30 @@ function change(next,duration=0){
  $('tune').style.opacity=''
  $('tune').inert=false
  mode=stage.dataset.mode=next
+ const hub=next==='intro'||next==='orbit'||next==='travel'
  for(const link of $('siteMenu').querySelectorAll('[data-destination]')){
-   if(link.dataset.destination===next)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current')
+   link.hidden=hub||link.dataset.destination===next
+   link.removeAttribute('aria-current')
  }
+ for(const id of ['menuEmail','menuLinkedIn','copyEmail'])$(id).hidden=!hub
+ setMenu(false)
+ clearTimeout(proofTimer)
+ if(next==='intro')stage.classList.remove('proofReady')
+ if((next==='intro'||next==='orbit')&&!stage.classList.contains('proofReady'))
+   proofTimer=setTimeout(()=>stage.classList.add('proofReady'),850)
  $('transport').hidden=next!=='intro'
  $('destinations').hidden=$('orbits').hidden=next!=='orbit'
  $('coast').hidden=next!=='ocean'
  $('zones').hidden=next!=='ocean'&&next!=='cv'
  $('contact').hidden=next!=='hello'
  if(next==='ocean'){
-   $('coastTitle').hidden=$('gallery').hidden=$('depthLink').hidden=true
-   $('return').style.opacity=0
- }else $('return').style.opacity=''
- $('return').hidden=!['cv','ocean','hello'].includes(next)
+   $('coastTitle').hidden=$('gallery').hidden=$('depthLink').hidden=$('dive').hidden=true
+ }
+ $('return').style.opacity=''
+ $('return').hidden=$('bottomFade').hidden=!['cv','ocean','hello'].includes(next)
  cvControls?.close()
  $('cvPage').hidden=next!=='cv'
+ $('cvProfileLink').hidden=true
  $('land').hidden=next!=='travel'
  $('sound').hidden=!(window.AudioContext||window.webkitAudioContext)
  intro.style.transform=''
@@ -197,16 +207,11 @@ function bindContent(data){
       }
     }
     $('orbits').append(node)
-    if(active){
-       const link=anchor($('links'),p.name,content.journeys[p.journey].path)
-       link.onfocus=link.onpointerenter=hint;link.onblur=link.onpointerleave=leave
-       link.onclick=e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();launch(i)}
-    }
+
  })
- // Navigation is separate from the hit areas, so both remain keyboard accessible.
- $('links').prepend($('links').lastChild)
  if(contact.email){
-   for(const id of ['hello','menuHello','contactHello'])$(id).href='mailto:'+contact.email
+   for(const id of ['menuEmail','contactHello'])$(id).href='mailto:'+contact.email
+   $('menuEmail').textContent=contact.email
    $('copyEmail').querySelector('span').textContent=contact.email
    anchor($('addresses'),contact.email,'mailto:'+contact.email)
  }
@@ -214,7 +219,12 @@ function bindContent(data){
     const note=document.createElement('small');note.textContent='Email coming soon'
     $('addresses').append(note)
  }
- if(contact.linkedin)anchor($('addresses'),'LinkedIn ↗',contact.linkedin)
+ if(contact.linkedin){
+   $('menuLinkedIn').href=contact.linkedin
+   const linked=anchor($('addresses'),'LinkedIn',contact.linkedin)
+   linked.target='_blank';linked.rel='noopener noreferrer'
+ }
+ $('cvProfileLink').href=data.journeys.cv.profile.linkedin
  if(contact.booking)anchor($('addresses'),'Book 20 min ↗',contact.booking,'book')
  $('review').textContent=contact.review||''
  const dialog=document.createElement('dialog')
@@ -335,28 +345,31 @@ function drawOcean(dt){
  const {title,captions,bed}=stageCues
  const coast=reduced?1:smooth(.8,1.18,time/settings.tilt)
  setOpacity($('coastTitle'),title*coast)
- $('dive').inert=title*coast<.3
+ const down=coast*(1-smooth(0,.12,depth()))
+ setOpacity($('dive'),down)
+ $('dive').inert=down<.35
  setOpacity($('gallery'),captions)
  slots.inert=captions<.45
  if(captions>0){
    for(let i=0;i<slots.children.length;i++){
       const {labelX,labelY,x,y,scale}=placement(scene.frame,i,stageCues,settings.drift)
       const item=slots.children[i]
-      item.style.left=labelX+'px';item.style.top=labelY+'px'
+      const ceiling=scene.frame.h-76-item.offsetHeight/2
+      // Only the caption moves when it nears the protected bottom bar.
+      const safeY=Math.min(labelY,scene.frame.portrait?ceiling:ceiling-item.offsetHeight/2)
+      item.style.left=labelX+'px';item.style.top=safeY+'px'
       item.style.setProperty('--art-x',x-labelX+'px')
-      item.style.setProperty('--art-y',y-labelY+'px')
+      item.style.setProperty('--art-y',y-safeY+'px')
       item.style.setProperty('--art-size',Math.max(44,scale*500)+'px')
    }
  }
  stage.classList.toggle('onCoast',level<.32)
- $('return').style.opacity=reduced?1:Math.max(coast*(1-smooth(.075,.3,level)),smooth(.325,.59,level))
+
  showContact(bed*(reduced?1:smooth(.52,.95,material)))
  const link=$('depthLink')
- const onBed=level>1.45
- const text=onBed?'Projects':'Seabed'
- if(link.textContent!==text)link.textContent=text
- setOpacity(link,onBed?bed:captions)
- link.inert=(onBed?bed:captions)<.35
+ const up=bed*(reduced?1:smooth(.52,.95,material))
+ setOpacity(link,up)
+ link.inert=up<.45
  journey.draw(scene,reduced?6:time,level,reduced,stageCues,material,age)
  restoreFocus(level,material)
 }
@@ -396,14 +409,16 @@ function drawCv(dt){
  stage.classList.toggle('paper',paper)
  const shade=reduced?1:1-smooth(.18,.32,gather)+smooth(.407,.551,gather)
  mark.style.opacity=shade
- $('return').style.opacity=mark.style.opacity
+
  const free=reduced?1:1-smooth(.18,.32,gather)+smooth(.648,.74,gather)
  $('tune').style.opacity=free
  $('tune').inert=free<.2
- cta.hidden=page>.5||gather>0
- cta.style.left=link.x+'px'
- cta.style.top=(link.y-(reduced?0:page*scene.frame.h))+'px'
- cta.style.width=link.w+'px'
+ const down=(1-smooth(0,.12,y))*(1-gather)
+ setOpacity(cta,down)
+ cta.inert=down<.35
+ const profile=$('cvProfileLink'),py=link.y-(reduced?0:page*scene.frame.h)
+ profile.hidden=gather>0||page>.86||py<journey.pages.topBand||py+link.h>scene.frame.h-64
+ Object.assign(profile.style,{left:link.x+'px',top:py+'px',width:link.w+'px',height:link.h+'px'})
  pinButton.hidden=gather>.01||page<.999||offset<Math.max(0,cvOverflow()-30)
  if(cubePose){pinButton.style.top=cubePose.y+'px';pinButton.style.left=cubePose.x+'px'}
  const contact=reduced?gather:smooth(.52,.95,material)
@@ -506,7 +521,8 @@ function tick(timestamp){
    stage.querySelector('.plate')?.remove()
    document.documentElement.classList.remove('loadingRoute')
  }
- sound.update(mode,descent.level,progress*settings.duration,playing)
+ const flightSeconds=mode==='travel'&&content.planets[selected]?.journey==='cv'?settings.travel*.934:settings.travel
+ sound.update(mode,descent.level,progress*settings.duration,playing,flightSeconds)
  dirty=false
  if(moving||frozen)schedule()
 }
@@ -539,13 +555,28 @@ $('timeline').addEventListener('input',e=>{
  progress=Number(e.target.value)/1000;clock=progress*settings.duration
  playing=false;sliderFill(e.target);refresh()
 })
-$('sound').onclick=()=>{
- sound.set(!sound.on)
+function soundLabel(){
  $('sound').setAttribute('aria-pressed',String(sound.on))
  $('soundText').textContent=sound.on?'Sound on':'Sound off'
- if(sound.on&&mode==='intro')replay()
- refresh()
 }
+function activateSound(){
+ if(!(window.AudioContext||window.webkitAudioContext))return
+ try{sound.set(true);soundLabel();refresh()}catch(err){console.warn('Sound could not initialize.',err)}
+}
+$('sound').onclick=()=>{
+ muted=sound.on
+ saveMuted(muted)
+ if(muted){sound.set(false);soundLabel();refresh()}
+ else activateSound()
+}
+function onGesture(e){
+ if(!e.isTrusted||muted||e.target.closest?.('#sound'))return
+ if(!sound.on||sound.ac?.state!=='running')activateSound()
+}
+// iOS Safari permits touchend/click; keyboard and mouse use keydown/click.
+// All listeners are synchronous so resume retains the transient user activation.
+for(const type of ['click','pointerup','touchend','keydown'])
+ addEventListener(type,onGesture,{capture:true,passive:true})
 $('tune').onclick=()=>panel($('settings').hidden)
 $('close').onclick=()=>panel(false)
 $('again').onclick=()=>{panel(false);replay()}
@@ -555,10 +586,12 @@ $('reset').onclick=()=>{
 }
 $('motion').onchange=e=>setMotion(e.target.checked)
 preference.addEventListener('change',e=>setMotion(e.matches))
-$('cvTimeline').onclick=$('cvBack').onclick=e=>jump(1,e.currentTarget)
+$('cvTimeline').onclick=e=>jump(1,e.currentTarget)
+function backToTop(){window.scrollTo({top:0,behavior:reduced?'instant':'smooth'});refresh()}
+$('cvBack').onclick=backToTop
 $('cvCube').onclick=e=>jump(span,e.currentTarget)
 $('dive').onclick=e=>jump(galleryStop,e.currentTarget)
-$('depthLink').onclick=e=>jump(depth()>1.45?galleryStop:span,e.currentTarget)
+$('depthLink').onclick=backToTop
 for(const link of [$('return'),document.querySelector('.wordmark')]){
  link.onclick=e=>{
    if(e.ctrlKey||e.shiftKey||e.metaKey)return
@@ -575,7 +608,7 @@ function setMenu(open,restoreFocus=false){
  if(restoreFocus)$('menuToggle').focus({preventScroll:true})
 }
 $('menuToggle').onclick=()=>setMenu($('siteMenu').hidden)
-for(const link of $('siteMenu').querySelectorAll('[data-destination]')){
+for(const link of [...$('siteMenu').querySelectorAll('[data-destination]'),$('hello')]){
  link.onclick=e=>{
    if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||!ready)return
    e.preventDefault()
@@ -584,7 +617,6 @@ for(const link of $('siteMenu').querySelectorAll('[data-destination]')){
    route().catch(fail)
  }
 }
-$('menuHello').onclick=()=>setMenu(false,true)
 $('copyEmail').onclick=async()=>{
  const address=content?.contact?.email||'hello@tiff.fi'
  const status=$('copyStatus'),label=$('copyEmail').querySelector('span')
@@ -619,7 +651,7 @@ let prev
 addEventListener('pointermove',e=>{
  if(reduced||e.target.closest('aside,#siteMenu,#menuToggle'))return
  const x=e.clientX/innerWidth,y=e.clientY/innerHeight
- if(mode==='ocean'&&depth()<.43&&prev)journey.stir(x,y,x-prev.x,y-prev.y,settings.stir)
+ if(mode==='ocean'&&depth()<.43&&prev)journey?.stir(x,y,x-prev.x,y-prev.y,settings.stir)
  prev={x,y}
  if(e.pointerType!=='mouse')return
  pointer.x=x*2-1;pointer.y=y*2-1

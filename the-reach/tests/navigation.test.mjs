@@ -4,9 +4,9 @@ import {readFileSync} from 'node:fs'
 const data=JSON.parse(readFileSync('dist/content.json','utf8'))
 const html=readFileSync('dist/index.html','utf8')
 const script=readFileSync('dist/js/main.js','utf8')
-test('intro proof includes eight million plus and configured email',()=>{
- assert.equal(data.identity.proof,'Helped scale Revolut Kids & Teens from 500k to 8m+ users.')
- assert.match(html,/from 500k to 8m\+ users\./)
+test('intro proof is just for fun and configured email',()=>{
+ assert.equal(data.identity.proof,'Just for fun.')
+ assert.match(html,/Just for fun\./)
  assert.equal(data.contact.email,'hello@tiff.fi')
 })
 test('site-wide navigation and direct email links appear in every route',()=>{
@@ -16,8 +16,8 @@ test('site-wide navigation and direct email links appear in every route',()=>{
    assert.match(route,/id="menuToggle"[^>]+aria-controls="siteMenu"[^>]+aria-expanded="false"/)
    assert.match(menu,/href="\/cv"[^>]*>CV/)
    assert.match(menu,/href="\/projects"[^>]*>Projects/)
-   assert.match(menu,/href="mailto:hello@tiff\.fi"[^>]*>Say hi/)
-   assert.match(route,/href="mailto:hello@tiff\.fi" id="hello"/)
+   assert.match(menu,/href="\/hello"[^>]*>Say hi/)
+   assert.match(route,/href="\/hello" id="hello"/)
    assert.match(route,/id="contactHello" href="mailto:hello@tiff\.fi"/)
    assert.match(menu,/id="copyEmail"/)
    assert.match(route,/id="tune"/)

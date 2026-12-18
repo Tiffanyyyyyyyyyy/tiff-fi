@@ -3,7 +3,7 @@
     "brand": "Tiff.fi",
     "name": "Tiffany Wong",
     "line": "I build products.",
-    "proof": "Helped scale Revolut Kids & Teens from 500k to 8m+ users."
+    "proof": "Just for fun."
   },
   "planets": [
     {
@@ -75,42 +75,24 @@
     "cv": {
       "path": "/cv",
       "profile": {
-        "eyebrow": "CV · Dubai / London",
+        "eyebrow": "Hong Kong → London → Dubai",
         "name": "Tiffany Wong",
         "tagline": "Builder, reader, asker of too many questions.",
         "linkedin": "https://www.linkedin.com/in/tiffany-hy-wong/"
       },
-      "stats": [
-        {
-          "value": "500k → 8M+",
-          "description": "users on Revolut Youth"
-        },
-        {
-          "value": "45",
-          "description": "markets served by the product"
-        },
-        {
-          "value": "+59%",
-          "description": "top-of-funnel volume through privacy-first onboarding"
-        },
-        {
-          "value": "+19%",
-          "description": "relative Youth-to-Adult conversion uplift in one year"
-        }
-      ],
       "timeline": [
         {
           "id": "side-projects",
-          "when": "2026",
+          "when": "2026-Now",
           "title": "Side projects · AI org of agents",
-          "description": "Built an AI org of agents to help on my side projects, including one whose job is to disagree with me."
+          "description": "One agent’s job is to disagree with me."
         },
         {
           "id": "youth-product",
           "when": "2023–Now",
           "company": "Revolut",
           "title": "Product Owner · Youth",
-          "description": "Led the Youth & Teen Lifecycle squad across acquisition, engagement and graduation. Helped scale 500k → 8M+ users across 45 markets.",
+          "description": "Helped scale Revolut Youth from 500k → 8M+ users across 45 markets. Graduated from New Bets, Revolut's internal incubator.",
           "caseId": "growth"
         },
         {
@@ -118,56 +100,39 @@
           "when": "2022",
           "company": "Revolut",
           "title": "Product Operations · Youth",
-          "description": "Identified teens as a growth opportunity and drove a pivot in Youth strategy towards teens.",
+          "description": "Led the strategic shift towards older kids.",
           "caseId": "youth"
         },
         {
           "id": "fincrime",
           "when": "2020–2021",
           "company": "Revolut",
-          "title": "Business Controls Officer · Fincrime Product",
-          "description": "Worked on financial crime risk incidents."
-        },
-        {
-          "id": "deloitte",
-          "when": "2020",
-          "company": "Deloitte UK",
-          "title": "Risk Consultant",
-          "description": "Led a Responsible AI working group, piloting a framework to make AI safe and fair. Failed to find Product Market Fit.",
-          "caseId": "ai"
+          "title": "Business Controls Officer · Fincrime Product"
         },
         {
           "id": "pwc",
           "when": "2017–2020",
-          "company": "PwC UK",
-          "title": "Risk Consultant",
-          "description": "Started an AI framework working group before LLMs.",
+          "title": "Risk Consultant · PwC UK → Deloitte UK",
+          "description": "Started an AI working group before LLMs. AI felt “decades away”; ChatGPT launched two years later. Our framework failed to find product-market fit.",
           "caseId": "ai"
         },
         {
           "id": "startup",
           "when": "After uni",
-          "title": "Co-founder & accidental CTO · Graduate-recruitment startup",
-          "description": "Built our tool in VBA at a careers fair. It failed; I’m building again."
-        },
-        {
-          "id": "university",
-          "when": "Uni",
-          "title": "Bayes Business School",
-          "description": "BSc Actuarial Science, First Class Honours. Undergraduate Research Assistant · Quantitative Finance Research."
+          "title": "Co-founder · Graduate recruitment startup",
+          "description": "Built a prototype in VBA; it didn’t take off."
         },
         {
           "id": "school",
           "when": "Age 13–14",
-          "title": "Rejected · then moved to the UK alone",
-          "description": "Stood outside a school office for 30 minutes, went in anyway, got rejected. A year later, I left for the UK on my own.",
+          "title": "Moved to the UK alone",
           "group": "Personal beginnings"
         },
         {
           "id": "name",
           "when": "Age 3",
-          "title": "Product decision #1 · Audrey → Tiffany",
-          "description": "Asked to change my own name."
+          "title": "First product decision",
+          "description": "Asked to be called Tiffany instead of Audrey. Mom said yes."
         }
       ],
       "cases": [
@@ -179,7 +144,7 @@
           "sections": [
             {
               "label": "OPPORTUNITY",
-              "text": "Identified teens as a growth opportunity."
+              "text": "Led the strategic shift towards older kids."
             },
             {
               "label": "WHAT I DID",
@@ -187,12 +152,12 @@
             },
             {
               "label": "OUTCOME",
-              "text": "+3pp long-term retention from independent Teen Accounts."
+              "text": "+3pp long-term retention from independent Teen Accounts. Graduated from New Bets, Revolut's internal incubator."
             }
           ],
           "detailTitle": "Building Revolut for teenagers",
           "meta": "Product Owner · Youth | Product Operations · Youth",
-          "summary": "Identified teens as a growth opportunity and drove a pivot in Youth strategy towards teens. Helped scale Revolut Youth from 500k to 8M+ users across 45 markets.",
+          "summary": "Led the strategic shift towards older kids. Helped scale Revolut Youth from 500k to 8M+ users across 45 markets.",
           "metrics": [
             {
               "value": "~77%",
@@ -204,8 +169,9 @@
             }
           ],
           "notes": [
-            "Launched independent Teen Accounts in 5 markets, driving +3pp long-term retention."
-          ]
+            "Launched independent teen accounts in 5 markets. Graduated from New Bets, Revolut's internal incubator."
+          ],
+          "preview": "Launched independent teen accounts in 5 markets. Graduated from New Bets, Revolut's internal incubator."
         },
         {
           "id": "growth",
@@ -228,7 +194,7 @@
               "text": "+59% top-of-funnel volume in 3 months; +19% relative conversion in one year."
             }
           ],
-          "summary": "Leading the Youth & Teen Lifecycle squad across acquisition, engagement and graduation.",
+          "summary": "Led the Youth & Teen Lifecycle squad across acquisition, engagement and graduation. Helped scale Revolut Youth from 500k → 8M+ users across 45 markets. Graduated from New Bets, Revolut's internal incubator.",
           "metrics": [
             {
               "value": "+59%",
@@ -246,7 +212,8 @@
           "notes": [
             "Unlocked privacy-first onboarding, increasing top-of-funnel volume by 59% in 3 months.",
             "Increased Youth-to-Adult conversion by 19% relative uplift in one year, including an immediate +11% relative uplift from a personalised signup redesign, subsequently adopted across Revolut."
-          ]
+          ],
+          "preview": "Privacy-first onboarding and personalised signup: +59% top-of-funnel volume and +19% relative Youth-to-Adult conversion."
         },
         {
           "id": "ai",
@@ -271,8 +238,7 @@
           "meta": "Risk Consultant · PwC UK and Deloitte UK",
           "summary": "Initiated and led Responsible AI working groups before LLMs, piloting a framework to make AI safe and fair.",
           "notes": [
-            "Initiated and led Responsible AI working groups before LLMs, piloting a framework to make AI safe and fair.",
-            "Failed to find Product Market Fit.",
+            "AI felt “decades away”; ChatGPT launched two years later. The framework failed to find product-market fit.",
             "Co-authored “AI and Business Ethics in Financial Markets” with Daniel Liebau, published in The AI Book (Wiley, 2020)."
           ],
           "links": [
@@ -280,23 +246,27 @@
               "label": "Read the chapter ↗",
               "url": "https://doi.org/10.1002/9781119551966.ch50"
             }
-          ]
+          ],
+          "preview": "Led early Responsible AI working groups; co-authored a Wiley chapter on AI and business ethics."
         }
       ],
       "credentials": [
         {
+          "label": "Bayes Business School",
+          "text": "BSc Actuarial Science, First Class Honours"
+        },
+        {
           "label": "CFA Institute",
-          "text": "Chartered Financial Analyst (CFA) Charterholder"
+          "text": "CFA Charterholder"
         },
         {
           "label": "IEEE",
-          "text": "Algorithmic Bias Considerations Working Group · P7003 series"
+          "text": "Algorithmic Bias Considerations Working Group"
         },
         {
           "id": "ai-book",
           "label": "Wiley · The AI Book · 2020",
           "text": "AI and Business Ethics in Financial Markets",
-          "description": "Co-authored with Daniel Liebau.",
           "url": "https://doi.org/10.1002/9781119551966.ch50",
           "linkLabel": "Read the chapter ↗"
         }
@@ -305,7 +275,7 @@
   },
   "contact": {
     "email": "hello@tiff.fi",
-    "linkedin": "",
+    "linkedin": "https://www.linkedin.com/in/tiffany-hy-wong/",
     "booking": "",
     "review": null
   },

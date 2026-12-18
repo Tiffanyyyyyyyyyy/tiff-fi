@@ -28,24 +28,26 @@ import {cube} from '../../receiver.js'
 import {cvMargin} from './palette.js'
 export function coverLayout(frame){
  const {w,h}=frame,tall=w/h<=.91,margin=cvMargin(frame)
- const font=Math.min(tall?w*.214:w*.135,tall?h*.133:h*.252)
- const first=tall?.174*h+.36*font:.456*h
- const left=margin-font*.06
- const globe=tall?{x:.591*w,y:.575*h,size:Math.min(w*.368,h*.181)}:{x:.809*w,y:.514*h,size:Math.min(w*.194,h*.351)}
- return {margin,font,first,left,tall,globe}
+ const width=tall?w-2*margin:w*.52
+ const font=Math.min(width/5.9,h*(tall?.085:.125))
+ const eyebrow=Math.max(tall?75:63,h*(tall?.133:.19))
+ const first=eyebrow+Math.min(31,h*.048)+font
+ const left=margin
+ const globe=tall?{x:.591*w,y:.70*h,size:Math.min(w*.305,h*.152)}:{x:.809*w,y:.514*h,size:Math.min(w*.194,h*.351)}
+ return {margin,font,first,left,tall,width,eyebrow,globe}
 }
 const radius=({w,h})=>Math.max(8,Math.min(15,w*.025,h*.028))
 const railRadius=frame=>Math.min(radius(frame)*.74,cvMargin(frame)*.235)
 const railX=frame=>cvMargin(frame)*.50
 // A rounded rectangular orbit runs around, rather than over, the large
-// two-line name. Straight segments and corners share the same arc-length clock.
+// single-line name. Straight segments and corners share the same arc-length clock.
 export function coverOrbit(frame,clock,still=false){
- const {w,h}=frame,{font,first,left}=coverLayout(frame)
+ const {w,h}=frame,{font,first,left,width}=coverLayout(frame)
  const size=radius(frame)
  const xl=Math.max(size*1.65+3,left-size*1.35)
- const xr=Math.min(w-size*1.75-3,left+font*3.58+size*1.7)
+ const xr=Math.min(w-size*1.75-3,left+Math.min(width,font*5.82)+size*1.7)
  const yt=Math.max(h*.12,first-font*.83-size*1.4)
- const yb=Math.min(h*.78,first+.86*font+font*.19+size*1.35)
+ const yb=Math.min(h*.78,first+font*.12+size*1.15)
  const cr=Math.min((xr-xl)*.18,(yb-yt)*.25,42)
  const sw=Math.max(0,xr-xl-2*cr),sh=Math.max(0,yb-yt-2*cr),arc=Math.PI*cr/2
  const segments=[

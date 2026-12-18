@@ -365,3 +365,32 @@ html:has(#projectDetail[open]){overflow:hidden}
 #stage:not([data-mode=intro]) .plate{display:none}
 #stage[data-mode=cv],#stage[data-mode=cv] #scene{background:#fac6d5}
 #stage:is([data-mode=ocean],[data-mode=hello]) #scene{background:#061e2a}
+
+/* V14: navigation / reading chrome. Artwork remains on the canvas. */
+#proof{opacity:0;transition:opacity .6s ease}
+#stage.proofReady #proof{opacity:1}
+#destinations{right:max(var(--margin),env(safe-area-inset-right));justify-content:space-between;z-index:2}
+#destinations #hello{padding-inline:4px}
+#stage.onCoast:not(.still) #return,#return{left:max(var(--margin),env(safe-area-inset-left));right:auto;bottom:calc(10px + env(safe-area-inset-bottom));opacity:1;z-index:3}
+#bottomFade{position:absolute;z-index:1;inset:auto 0 0;height:calc(76px + env(safe-area-inset-bottom));background:linear-gradient(0deg,#061321c9 0%,#06132178 50%,transparent 100%);pointer-events:none}
+#stage.paper #bottomFade{background:linear-gradient(0deg,#fac6d5 0%,#fac6d5 62%,#fac6d500 100%)}
+#stage.paper::after{content:'';position:absolute;inset:0 0 auto;height:calc(var(--vertical) + 42px + env(safe-area-inset-top));background:linear-gradient(180deg,#fac6d5 0%,#fac6d5 68%,#fac6d500 100%);pointer-events:none;z-index:1}
+#stage.paper header{z-index:4}
+#stage.onCoast #coastTitle,#coastTitle,#stage.still #coastTitle{bottom:calc(76px + env(safe-area-inset-bottom))}
+#stage .scrollArrow{position:absolute;z-index:2;left:50%;right:auto;top:auto;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);width:44px;height:44px;min-height:44px;padding:0;pointer-events:auto;transition:opacity .2s;text-decoration:none;border:0;margin:0;text-shadow:none}
+#stage .scrollArrow svg{width:24px;height:24px;stroke-width:1.5;filter:drop-shadow(0 1px 5px #0005)}
+#stage .scrollArrow:not(.upArrow) svg{animation:arrowBob 2.5s ease-in-out infinite}
+#stage.paper .scrollArrow svg{filter:none}
+#stage .scrollArrow::after{display:none}
+@keyframes arrowBob{0%,100%{transform:translateY(-3px)}50%{transform:translateY(4px)}}
+#stage.still .scrollArrow svg{animation:none}
+#cvProfileLink{position:absolute;pointer-events:auto;display:block;border-bottom:1px solid transparent}
+#cvProfileLink:hover,#cvProfileLink:focus-visible{border-color:#a82c29;outline-color:#a82c29}
+#addresses{flex-flow:row wrap;align-items:center;gap:clamp(12px,2vw,24px)}
+#stage[data-mode=hello] #contact,#stage[data-mode=cv]:not(.paper) #contact,#stage[data-mode=ocean] #contact{padding-bottom:12px}
+@media(max-width:660px){
+ #destinations{bottom:calc(10px + env(safe-area-inset-bottom))}
+ #stage #return{font-size:clamp(.82rem,3.7vw,.97rem);gap:.35em}
+ #addresses{gap:12px;font-size:clamp(1.04rem,4.4vw,1.46rem)}
+ #stage[data-mode=orbit] #proof,#stage.leaving #proof{display:block}
+}

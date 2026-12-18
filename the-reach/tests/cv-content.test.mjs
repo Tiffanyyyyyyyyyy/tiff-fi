@@ -5,27 +5,53 @@ import {paper} from '../dist/js/journeys/cv/paper.js'
 import {cvExhibits} from '../dist/js/journeys/cv/exhibits.js'
 import {cvLength,cvScrollRange,cvScrollDepth,cvScrollOffset} from '../dist/js/journeys/cv/scroll-map.js'
 const {identity,journeys:{cv}}=JSON.parse(readFileSync('dist/content.json'))
-test('approved intro, ten timeline entries, four impact stats and three linked cases are preserved',()=>{
+test('approved intro, eight concise timeline entries, no cover stats and three linked cases are preserved',()=>{
  assert.equal(identity.name,'Tiffany Wong')
  assert.equal(identity.line,'I build products.')
- assert.equal(cv.timeline.length,10)
+ assert.equal(cv.timeline.length,8)
  assert.ok(!cv.timeline.some(e=>e.id==='ai-book'))
  const publication=cv.credentials.find(e=>e.id==='ai-book')
  assert.equal(publication.text,'AI and Business Ethics in Financial Markets')
  assert.equal(publication.label,'Wiley · The AI Book · 2020')
- assert.match(publication.description,/Daniel Liebau/)
+ assert.match(cv.cases.find(e=>e.id==='ai').notes.join(' '),/Daniel Liebau/)
  assert.equal(publication.url,'https://doi.org/10.1002/9781119551966.ch50')
- assert.equal(cv.stats.length,4)
+ assert.equal(cv.stats,undefined)
  assert.equal(cv.cases.length,3)
+ assert.equal(cv.profile.eyebrow,'Hong Kong → London → Dubai')
+ assert.equal(cv.credentials[0].label,'Bayes Business School')
+ const ai=cv.timeline.find(e=>e.caseId==='ai')
+ assert.equal(ai.when,'2017–2020')
+ assert.match(ai.title,/PwC UK → Deloitte UK/)
+ assert.match(ai.description,/decades away.*ChatGPT launched two years later.*failed to find product-market fit/)
+ assert.equal(cv.timeline.filter(e=>e.caseId==='ai').length,1)
+ assert.equal(cv.timeline.at(-2).title,'Moved to the UK alone')
  assert.equal(cv.timeline.at(-1).when,'Age 3')
+ assert.equal(cv.timeline.at(-1).title,'First product decision')
+ assert.equal(cv.timeline.at(-1).description,'Asked to be called Tiffany instead of Audrey. Mom said yes.')
  assert.equal(cv.profile.linkedin,'https://www.linkedin.com/in/tiffany-hy-wong/')
  assert.ok(cv.timeline.every(e=>!e.caseId||cv.cases.some(c=>c.id===e.caseId)))
  assert.doesNotMatch(JSON.stringify(cv),/\[ONE|\[DEGREE|\[X\]|7\.5M|placeholder|Download PDF/)
- assert.deepEqual(cv.stats.map(x=>x.value),['500k → 8M+','45','+59%','+19%'])
+ assert.ok(cv.cases.every(e=>e.preview.length<140))
  assert.deepEqual(cv.cases[0].metrics.map(x=>x.value),['~77%','+3pp'])
  assert.deepEqual(cv.cases[1].metrics.map(x=>x.value),['+59%','+19%','+11%'])
  assert.ok(!cv.timeline.find(e=>e.id==='fincrime').caseId)
  assert.equal(cv.timeline.find(e=>e.id==='school').group,'Personal beginnings')
+})
+test('latest CV wording is reflected in both cards and detail dialogs without repeated notes',()=>{
+ const timeline=Object.fromEntries(cv.timeline.map(e=>[e.id,e]))
+ const cases=Object.fromEntries(cv.cases.map(e=>[e.id,e]))
+ const newBets="Graduated from New Bets, Revolut's internal incubator."
+ assert.equal(timeline['side-projects'].when,'2026-Now')
+ assert.equal(timeline['youth-ops'].description,'Led the strategic shift towards older kids.')
+ assert.ok(timeline['youth-product'].description.endsWith(newBets))
+ assert.equal(cases.youth.preview,'Launched independent teen accounts in 5 markets. '+newBets)
+ assert.ok(cases.youth.notes.some(n=>n.includes(newBets)))
+ assert.ok(cases.growth.summary.endsWith(newBets))
+ assert.ok(cases.youth.summary.includes(timeline['youth-ops'].description))
+ for(const c of cv.cases){
+   const paras=[c.summary,...(c.notes||[])]
+   assert.equal(new Set(paras).size,paras.length)
+ }
 })
 test('the cover and hand use original transition levels; extra scroll holds the document at level 1',()=>{
  for(const h of [390,768,844])for(const overflow of [0,381,2205]){
@@ -50,8 +76,8 @@ test('long paper layout and hit regions fit desktop, tablet and mobile',()=>{
  try{
    for(const [w,h] of [[1366,768],[390,844],[320,568],[844,390],[768,1024],[1920,1080]]){
      const pages=paper({w,h},cv)
-     assert.equal(pages.roles.length,4);assert.equal(pages.tiles.length,3);assert.equal(pages.links.length,2)
-     assert.ok(pages.overflow>0)
+     assert.equal(pages.roles.length,3);assert.equal(pages.tiles.length,3);assert.equal(pages.links.length,1)
+     assert.ok(pages.overflow>=0)
      const regions=[...pages.roles,...pages.tiles,...pages.links]
      for(const [i,r] of regions.entries()){
        assert.ok(r.x>=0&&r.y>=0&&r.w>0&&r.h>0&&r.x+r.w<=w+.01&&r.y+r.h<=pages.height+.01,JSON.stringify({w,h,r}))
@@ -76,8 +102,8 @@ test('linked timeline and work entries open the right case and browse all three'
  globalThis.document={getElementById:$,createElement:()=>new Node(),activeElement:new Node()}
  try{
    const ctrl=cvExhibits(cv)
-   assert.equal($('cvRoles').children.length,4);assert.equal($('cvExhibits').children.length,3);assert.equal($('cvLinks').children.length,2)
-   assert.equal($('cvLinks').children[1].href,'https://doi.org/10.1002/9781119551966.ch50')
+   assert.equal($('cvRoles').children.length,3);assert.equal($('cvExhibits').children.length,3);assert.equal($('cvLinks').children.length,1)
+   assert.equal($('cvLinks').children[0].href,'https://doi.org/10.1002/9781119551966.ch50')
    $('cvRoles').children[0].onclick()
    assert.equal($('cvDetailTitle').textContent,'Growth through product design')
    assert.equal($('cvDetailBody').children.find(x=>x.className==='cvMetrics').children.length,3)
