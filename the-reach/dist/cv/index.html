@@ -4,7 +4,7 @@
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#07101c">
   <title>Tiff.fi — Tiffany Wong</title>
-  <meta name="description" content="Tiffany Wong, founder and product builder. The Reach is an interactive journey through space to a lighthouse coast and rose dunes.">
+  <meta name="description" content="Tiffany Wong. I build products. The Reach is an interactive journey through space to a lighthouse coast and rose dunes.">
   <link rel="icon" href="./assets/sun.svg">
   <link rel="preload" href="./lib/grotesk.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./assets/hand/day.webp" as="image" fetchpriority="high">
@@ -29,8 +29,8 @@
    </header>
    <div class="intro">
     <h1 id="name">Tiffany Wong</h1>
-    <p id="identity">Founder &amp; product builder</p>
-    <p id="proof">Helped grow Revolut Kids &amp; Teens to 8M+ users.</p>
+    <p id="identity">I build products.</p>
+    <p id="proof">Helped scale Revolut Kids &amp; Teens from 500k to 8m users.</p>
    </div>
    <p class="sr">Sunlight falls between the fingers of an outstretched hand. The hand breaks into pixels and flies through a star field. The growing sun reveals five planets. Choose Projects to descend to a hidden ocean gallery or CV to visit the pink planet. The lighthouse beam falls into an open palm at the seabed. On the CV planet, the page gathers into a hand above rose dunes.</p>
    <footer id="transport" hidden>
@@ -67,10 +67,13 @@
      <div class="cvText">
        <h2>Tiffany Wong</h2>
        <h3 id="cvHeading" tabindex="-1">Curriculum vitae</h3>
-       <h4>Timeline</h4>
-       <ol><li>Year, Role</li><li>Year, Role</li><li>Year, Role</li><li>Year, Role</li></ol>
-       <h4>Exhibits</h4>
-       <ol><li>Exhibit 01</li><li>Exhibit 02</li><li>Exhibit 03</li><li>Exhibit 04</li><li>Exhibit 05</li><li>Exhibit 06</li></ol>
+       <p>Explore my career timeline and selected work.</p>
+     </div>
+     <div id="cvEntries" hidden>
+       <div id="cvSemantic" class="cvText"></div>
+       <div id="cvLinks" role="group" aria-label="Profile links"></div>
+       <div id="cvRoles" role="group" aria-label="Linked career timeline entries"></div>
+       <div id="cvExhibits" role="group" aria-label="Selected work"></div>
      </div>
      <button id="cvTimeline" aria-label="Curriculum vitae" title="View timeline"></button>
      <button id="cvCube" aria-label="Say hi from the CV" title="Say hi"><span>Say hi</span></button>
@@ -91,4 +94,16 @@
  </section>
  <div id="zones" aria-hidden="true" hidden></div>
 </main>
+<dialog id="cvDetail" aria-labelledby="cvDetailTitle">
+  <div id="cvDetailContent">
+   <div class="cvDetailTop"><span id="cvDetailContext"></span><button id="cvDetailClose" type="button" aria-label="Close case study">Close <span aria-hidden="true">×</span></button></div>
+   <h2 id="cvDetailTitle"></h2>
+   <p id="cvDetailMeta"></p>
+   <div id="cvDetailBody"></div>
+   <nav class="cvDetailNav" aria-label="Browse case studies">
+    <button id="cvPrev" type="button">← Previous</button>
+    <button id="cvNext" type="button">Next →</button>
+   </nav>
+  </div>
+</dialog>
 <script type="module" src="./js/main.js"></script></body></html>

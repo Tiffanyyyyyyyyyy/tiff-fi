@@ -10,7 +10,7 @@ Use `node --test` for the camera, projection, material, content, scrolling and n
 - /?at=.78 holds the reaching hand as it passes the sun.
 - /?orbit starts at the planets. Choose a planet with a pointer or Tab and Enter. Skip flight takes you to its destination.
 - /projects opens the lighthouse coast. View gallery moves 0.82 viewport heights and Seabed takes you down to the hand. Both also respond to normal document scrolling.
-- /cv opens the cover. Curriculum vitae leads to four role placeholders and six graphic placeholders. The gold cube leads to the rose dunes. A scroll past the timeline triggers the same ending. Timeline returns to the page.
+- /cv opens the cover. Curriculum vitae leads to a scrollable editorial CV containing the personal timeline and selected work. Open a linked role or case study to view details; use Previous, Next or Close to browse. Continue past the end of the document for the unchanged pixel gather. The gold cube leads to the rose dunes. A scroll past the timeline triggers the same ending. Timeline returns to the page.
 - /hello and the link in orbit always open the underwater hand.
 - /?reduce&replay and the system reduced motion preference use still compositions and crossfades. The switch in the tuning panel overrides motion for the current page session.
 
@@ -28,7 +28,7 @@ The panel at top right has 27 controls. Parameters live in dist/js/camera.js.
 
 Edit dist/content.json for identity, contact, planet settings and journeys. The email placeholder stays inactive until contact.email is populated. Contact also accepts linkedin, booking and review. Keep static headings in dist/index.html in sync.
 
-The three objects in journeys.ocean.slots deliberately have project set to null. The sculptures correspond to the slots in order. The CV graphics and placeholder labels are in dist/js/journeys/cv/paper.js. The semantic text lives in dist/index.html.
+The three objects in journeys.ocean.slots deliberately have project set to null. The sculptures correspond to the slots in order. The CV profile, impact figures, timeline, case studies, metrics and credentials live in journeys.cv in dist/content.json. The long editorial paper and hit regions are produced by dist/js/journeys/cv/document.js. The original cover and closing snapshot are in paper.js; scroll-map.js inserts document reading time between the existing transitions. Accessible case controls are in exhibits.js.
 
 ## Rendering
 

@@ -2,8 +2,8 @@
   "identity": {
     "brand": "Tiff.fi",
     "name": "Tiffany Wong",
-    "line": "Founder & product builder",
-    "proof": "Helped grow Revolut Kids & Teens to 8M+ users."
+    "line": "I build products.",
+    "proof": "Helped scale Revolut Kids & Teens from 500k to 8m users."
   },
   "planets": [
     {
@@ -62,7 +62,217 @@
     },
     "cv": {
       "path": "/cv",
-      "exhibits": []
+      "profile": {
+        "eyebrow": "CV · Dubai / London",
+        "name": "Tiffany Wong",
+        "tagline": "Builder, reader, asker of too many questions.",
+        "linkedin": "https://www.linkedin.com/in/tiffany-hy-wong/"
+      },
+      "stats": [
+        {
+          "value": "500k → 8M+",
+          "description": "users on Revolut Youth while I was Product Owner"
+        },
+        {
+          "value": "45+",
+          "description": "markets served by the product"
+        },
+        {
+          "value": "2",
+          "description": "Responsible AI working groups led, at PwC and Deloitte, before LLMs"
+        },
+        {
+          "value": "1",
+          "description": "startup co-founded after I graduated. It failed; I'm building again."
+        }
+      ],
+      "timeline": [
+        {
+          "id": "side-projects",
+          "when": "2026",
+          "title": "Side projects · AI org of agents",
+          "description": "Built an AI org of agents to help on my side projects, including one whose job is to disagree with me."
+        },
+        {
+          "id": "youth-product",
+          "when": "2023–Now",
+          "company": "Revolut",
+          "title": "Product Owner · Youth",
+          "description": "Scaled 500k → 8M+ users across 45+ markets.",
+          "caseId": "youth"
+        },
+        {
+          "id": "youth-ops",
+          "when": "2022",
+          "company": "Revolut",
+          "title": "Product Operations · Youth",
+          "description": "Identified teens as a growth opportunity and drove a pivot in Youth strategy towards teens.",
+          "caseId": "youth"
+        },
+        {
+          "id": "fincrime",
+          "when": "2020–2021",
+          "company": "Revolut",
+          "title": "Business Controls Officer · Fincrime Product",
+          "description": "Joined during COVID while benched as a consultant. Worked on financial crime risk incidents.",
+          "caseId": "fincrime"
+        },
+        {
+          "id": "deloitte",
+          "when": "2020",
+          "company": "Deloitte UK",
+          "title": "Risk Consultant",
+          "description": "Led a Responsible AI working group, piloting a framework to make AI safe and fair. Failed to find Product Market Fit.",
+          "caseId": "ai"
+        },
+        {
+          "id": "pwc",
+          "when": "2017–2020",
+          "company": "PwC UK",
+          "title": "Risk Consultant",
+          "description": "Started an AI framework working group before LLMs. Everyone said it was decades away; two years later, ChatGPT launched.",
+          "caseId": "ai"
+        },
+        {
+          "id": "startup",
+          "when": "After uni",
+          "title": "Co-founder & accidental CTO · Graduate-recruitment startup",
+          "description": "Built our tool in VBA at a careers fair. It failed spectacularly but I learnt a lesson."
+        },
+        {
+          "id": "university",
+          "when": "Uni",
+          "title": "Bayes Business School",
+          "description": "BSc Actuarial Science, First Class Honours. Undergraduate Research Assistant · Quantitative Finance Research."
+        },
+        {
+          "id": "school",
+          "when": "Age 13–14",
+          "title": "Rejected · then moved to the UK alone",
+          "description": "Stood outside a school office for 30 minutes, went in anyway, got rejected. A year later, I left for the UK on my own."
+        },
+        {
+          "id": "name",
+          "when": "Age 3",
+          "title": "Product decision #1 · Audrey → Tiffany",
+          "description": "Asked to change my own name."
+        }
+      ],
+      "cases": [
+        {
+          "id": "youth",
+          "number": "01",
+          "context": "REVOLUT YOUTH · 2022–2026",
+          "title": "Scaled 500k → 8M+",
+          "sections": [
+            {
+              "label": "PROBLEM",
+              "text": "Identified teens as a growth opportunity."
+            },
+            {
+              "label": "WHAT I DID",
+              "text": "Launched independent Teen Accounts in 5 markets."
+            },
+            {
+              "label": "OUTCOME",
+              "text": "+59% top-of-funnel volume in 3 months."
+            }
+          ],
+          "detailTitle": "Scaled 500k → 8M+",
+          "meta": "Product Owner · Youth | Product Operations · Youth",
+          "summary": "Leading the Youth & Teen Lifecycle squad across acquisition, engagement and graduation. Helped scale Revolut Youth from 500k to 8M+ users across 45 markets.",
+          "metrics": [
+            {
+              "value": "~77%",
+              "label": "Departmental gross profit with <17% of departmental headcount"
+            },
+            {
+              "value": "+3pp",
+              "label": "Long-term retention from independent Teen Accounts launched in 5 markets"
+            },
+            {
+              "value": "+59%",
+              "label": "Top-of-funnel volume in 3 months through privacy-first onboarding"
+            },
+            {
+              "value": "+19%",
+              "label": "Relative Youth-to-Adult conversion uplift in one year"
+            }
+          ],
+          "notes": [
+            "Identified teens as a growth opportunity and drove a pivot in Youth strategy towards teens.",
+            "Unlocked privacy-first onboarding, increasing top-of-funnel volume by 59% in 3 months.",
+            "A personalised signup redesign delivered an immediate +11% relative conversion uplift and was subsequently adopted across Revolut."
+          ]
+        },
+        {
+          "id": "fincrime",
+          "number": "02",
+          "context": "FINCRIME CONTROLS · 2020–2021",
+          "title": "Financial crime risk incidents",
+          "sections": [
+            {
+              "label": "WHAT I DID",
+              "text": "Worked on financial crime risk incidents within Revolut’s Fincrime Product function."
+            }
+          ],
+          "detailTitle": "Financial crime risk incidents",
+          "meta": "Business Controls Officer · Fincrime Product | Nov 2020 – Dec 2021",
+          "summary": "Joined during COVID while benched as a consultant. Worked on financial crime risk incidents within Revolut’s Fincrime Product function."
+        },
+        {
+          "id": "ai",
+          "number": "03",
+          "context": "RESPONSIBLE AI · PWC & DELOITTE",
+          "title": "AI governance, before LLMs",
+          "sections": [
+            {
+              "label": "PROBLEM",
+              "text": "Make AI safe and fair."
+            },
+            {
+              "label": "WHAT I DID",
+              "text": "Led Responsible AI working groups at PwC and Deloitte."
+            },
+            {
+              "label": "OUTCOME",
+              "text": "Failed to find Product Market Fit."
+            }
+          ],
+          "detailTitle": "AI governance, before LLMs",
+          "meta": "Risk Consultant · PwC UK and Deloitte UK",
+          "summary": "Initiated and led Responsible AI working groups before LLMs, piloting a framework to make AI safe and fair.",
+          "notes": [
+            "Started an AI framework working group before LLMs. Everyone said it was decades away; two years later, ChatGPT launched.",
+            "Failed to find Product Market Fit.",
+            "Co-authored “AI and Business Ethics in Financial Markets” with Daniel Liebau, published in The AI Book (Wiley, 2020)."
+          ],
+          "links": [
+            {
+              "label": "Read the chapter ↗",
+              "url": "https://doi.org/10.1002/9781119551966.ch50"
+            }
+          ]
+        }
+      ],
+      "credentials": [
+        {
+          "label": "CFA Institute",
+          "text": "Chartered Financial Analyst (CFA) Charterholder"
+        },
+        {
+          "label": "IEEE",
+          "text": "Algorithmic Bias Considerations Working Group · P7003 series"
+        },
+        {
+          "id": "ai-book",
+          "label": "Wiley · The AI Book · 2020",
+          "text": "AI and Business Ethics in Financial Markets",
+          "description": "Co-authored with Daniel Liebau.",
+          "url": "https://doi.org/10.1002/9781119551966.ch50",
+          "linkLabel": "Read the chapter ↗"
+        }
+      ]
     }
   },
   "contact": {

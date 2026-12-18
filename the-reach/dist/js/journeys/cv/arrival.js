@@ -1,15 +1,16 @@
 import {paper} from './paper.js'
+import {paintCvSlice} from './document.js'
 import {Receiver,cube} from '../../receiver.js'
 import {loadImage,fromDepth} from '../../ending.js'
 import {buffer,glow,hash} from '../../light.js'
 import {clamp,mix,smooth} from '../../camera.js'
 
-export async function prepare(){
+export async function prepare(data){
  const [sky,skin,neon]=await Promise.all([
    loadImage('../cv/dunes.webp'),loadImage('../cv/rose.webp'),loadImage('palm-neon.webp'),
    document.fonts.load('500 80px Grotesk'),document.fonts.load('16px Plex')
  ])
- return new Resume(sky,skin,neon)
+ return new Resume(sky,skin,neon,data)
 }
 
 export function pin({w,h}){
@@ -44,13 +45,14 @@ function pair(src,dst){
 }
 
 export class Resume{
- constructor(sky,skin,neon){
+ constructor(sky,skin,neon,data){
+   this.data=data
    this.id='cv'
    this.receiver=new Receiver(neon,skin,sky)
  }
  resize(frame){
    this.frame=frame;this.receiver.resize(frame)
-   this.pages=paper(frame);this.pin=pin(frame)
+   this.pages=paper(frame,this.data);this.pin=pin(frame)
    this.raster=null;this.pixels=null
  }
  // Match the colour of the incoming planet first, then resolve groups of
@@ -100,14 +102,14 @@ export class Resume{
    cube(ctx,x,y,size,.79,.285,.25)
    ctx.restore()
  }
- compose(scene,page,still){
+ compose(scene,page,still,offset=0){
    const {ctx,frame:{w,h}}=scene
-   const {cover,body}=this.pages
+   const {cover,document}=this.pages
    ctx.save()
    if(page<1)ctx.drawImage(cover,0,still?0:-Math.floor(page*h),w,h)
    if(page>0){
      if(still)ctx.globalAlpha=page
-     ctx.drawImage(body,0,still?0:Math.floor(h*(1-page)),w,h)
+     paintCvSlice(ctx,document,scene.frame,offset,still?0:Math.floor(h*(1-page)))
    }
    ctx.restore()
  }
@@ -177,12 +179,12 @@ export class Resume{
    if(q>.654)ctx.drawImage(hand.face,left+660*unit,top+290*unit,1020*unit,540*unit)
    ctx.restore()
  }
- draw(scene,t,page,q,material,still,contact=0){
+ draw(scene,t,page,q,material,still,contact=0,offset=0){
    if(this.frame!==scene.frame)this.resize(scene.frame)
    const {ctx}=scene,hand=this.receiver
    const {x,y,size}=this.pin
    if(still){
-     if(q<1)this.compose(scene,page,true)
+     if(q<1)this.compose(scene,page,true,offset)
      if(q>0)fromDepth(scene,hand.skin,3,q,undefined,1,true)
      if(q<1){
        ctx.save();ctx.globalAlpha=1-q;cube(ctx,x,y,size,.79,.285,.25);ctx.restore()
@@ -195,7 +197,7 @@ export class Resume{
      hand.finish(scene,t,material,contact)
      return
    }
-   if(!q)this.compose(scene,page,false)
+   if(!q)this.compose(scene,page,false,offset)
    else this.gather(scene,q)
    const fall=clamp((q-.482)/.518),arc=Math.sin(Math.PI*fall)
    const u=mix(x,hand.end.x,1-(1-fall)**1.53),v=mix(y,hand.end.y,fall*fall)

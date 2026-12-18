@@ -6,6 +6,8 @@ import {Sound} from './audio.js'
 import {Orbit,layout} from './orbit.js'
 import {fromDepth,preparePalm} from './ending.js'
 import {buffer} from './light.js'
+import {cvExhibits} from './journeys/cv/exhibits.js'
+import {cvLength,cvScrollRange,cvScrollDepth,cvScrollOffset} from './journeys/cv/scroll-map.js'
 
 const $=id=>document.getElementById(id)
 const stage=$('stage'),intro=document.querySelector('.intro')
@@ -15,7 +17,7 @@ const preference=matchMedia('(prefers-reduced-motion: reduce)')
 const settings={...defaults},sound=new Sound()
 let reduced=preference.matches||params.has('reduce'),progress=0,clock=0,playing=true
 let last=0,frameRequest=0,dirty=true,ready=false,average=0,quality=1,samples=0
-let orbit,content,mode='intro',time=0,selected=-1,journey=null,serial=0,skipFlight=false
+let cvControls,orbit,content,mode='intro',time=0,selected=-1,journey=null,serial=0,skipFlight=false
 let frozen=null,fadeTime=0,fadeDuration=0
 const pointer={x:0,y:0}
 const images=['./assets/hand/reach.webp','./assets/veil.webp','./assets/hand/day.webp'].map(url=>{
@@ -28,8 +30,8 @@ function remember(key){try{sessionStorage.setItem('reach:v3:'+key,'1')}catch{}}
 const slots=$('slots')
 const descent={level:0,age:0}
 let scrollRange=1,focusAfterJump=null
-const cvLength=1.52
-const depth=()=>clamp(scrollY/scrollRange)*(mode==='cv'?cvLength:span)
+const cvOverflow=()=>journey?.pages?.overflow||0
+const depth=()=>mode==='cv'?cvScrollDepth(scrollY,scene.frame.h,cvOverflow()):clamp(scrollY/scrollRange)*span
 function schedule(){
  if(!frameRequest&&!document.hidden&&ready)frameRequest=requestAnimationFrame(tick)
 }
@@ -72,6 +74,7 @@ function change(next,duration=0){
    $('return').style.opacity=0
  }else $('return').style.opacity=''
  $('return').hidden=!['cv','ocean','hello'].includes(next)
+ cvControls?.close()
  $('cvPage').hidden=next!=='cv'
  $('land').hidden=next!=='travel'
  $('sound').hidden=!window.AudioContext||next!=='intro'
@@ -110,6 +113,7 @@ function toggle(){
 }
 function resize(){
  scene.resize(stage.clientWidth,stage.clientHeight);samples=average=0;quality=1
+ if(mode==='cv'&&journey?.frame!==scene.frame)journey?.resize(scene.frame)
  if(content){placeButtons();placeZones()}
  refresh()
 }
@@ -146,7 +150,7 @@ function placeButtons(){
  })
 }
 function placeZones(){
- scrollRange=Math.round((mode==='cv'?cvLength:span*settings.depth)*scene.frame.h)
+ scrollRange=mode==='cv'?cvScrollRange(scene.frame.h,cvOverflow()):Math.round(span*settings.depth*scene.frame.h)
  $('zones').style.height=scrollRange+'px'
 }
 function anchor(parent,name,url,css=''){
@@ -157,6 +161,7 @@ function anchor(parent,name,url,css=''){
 }
 function bindContent(data){
  content=data
+ cvControls=cvExhibits(data.journeys.cv)
  const {identity,planets,contact}=content
  for(const [id,text] of [['name',identity.name],['identity',identity.line],['proof',identity.proof]]){
    if(text)$(id).textContent=text
@@ -329,8 +334,8 @@ function restoreFocus(level,material){
 function jump(to,trigger){
  focusAfterJump={to,trigger,id:to===span?'contactTitle':mode==='cv'?'cvHeading':'galleryTitle'}
  if(reduced){crossfade(.38);last=0}
- const destination=mode==='cv'?Math.min(1,to/cvLength):to/span
- window.scrollTo({top:scrollRange*destination,behavior:reduced?'instant':'smooth'})
+ const destination=mode==='cv'?(to===span?scrollRange:scene.frame.h):scrollRange*to/span
+ window.scrollTo({top:destination,behavior:reduced?'instant':'smooth'})
  refresh()
 }
 const mark=document.querySelector('.wordmark')
@@ -346,8 +351,10 @@ function drawCv(dt){
  const y=depth()
  const target=reduced?(y<=1?y:1+(y-1)/(cvLength-1)):y>=1.25?span:Math.min(y,1.18)
  const {level,page,gather,age,material}=advance(descent,target,dt,true,reduced,settings)
- journey.draw(scene,time,page,gather,material,reduced,age)
+ const offset=cvScrollOffset(scrollY,scene.frame.h,cvOverflow())
+ journey.draw(scene,time,page,gather,material,reduced,age,offset)
  const {pin,pages:{link}}=journey
+ cvControls.draw(journey.pages,page>=.999&&gather===0,offset,scene.frame)
  const pinButton=$('cvCube'),cta=$('cvTimeline')
  const paper=gather<.35
  stage.classList.toggle('paper',paper)
