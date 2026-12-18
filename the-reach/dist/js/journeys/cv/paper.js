@@ -1,7 +1,10 @@
-import {buffer,hash} from '../../light.js'
+import {buffer} from '../../light.js'
+import {paperTexture,rose} from './palette.js'
+import {coverLayout} from './cube-journey.js'
+import {smooth,mix} from '../../camera.js'
 import {cvDocument,paintCvSlice} from './document.js'
 
-const ink='#171317',red='#fb362f',rose='#fac6d5',pale='#ffdee4',black=ink,coral=red
+const ink='#171317',red='#fb362f',pale='#ffdee4',black=ink,coral=red
 
 function rect(c,x,y,width,height,col){c.fillStyle=col;c.fillRect(x,y,width,height)}
 function circle(c,x,y,r,col){c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=col;c.fill()}
@@ -43,44 +46,44 @@ function globe(c,x,y,size){
    c.restore()
 }
 
-function texture(ctx,w,h){
- const film=buffer(144,144),data=film.createImageData(144,144)
- for(let i=0;i<data.data.length;i+=4){
-    const a=hash(i*47)
-    data.data[i]=data.data[i+1]=data.data[i+2]=a>.5?255:0
-    data.data[i+3]=Math.abs(a-.5)*19
- }
- film.putImageData(data,0,0)
- ctx.fillStyle=ctx.createPattern(film.canvas,'repeat');ctx.fillRect(0,0,w,h)
-}
-
 export function paper(frame,data){
- const {w,h}=frame,tall=w/h<=.91,compact=h<=530
- const margin=tall?w*.052:w*.039
+ const {w,h}=frame,{tall,margin,font,first,left,globe:graphic}=coverLayout(frame)
  const dpr=Math.min(window.devicePixelRatio||1,Math.sqrt(2150000/(w*h)))
  const make=()=>{
    const c=buffer(w*dpr,h*dpr)
    c.scale(dpr,dpr);rect(c,0,0,w,h,rose)
    return c
  }
- const cover=make(),body=make()
- const font=Math.min(tall?w*.214:w*.135,tall?h*.133:h*.252)
- const first=tall?.174*h+.36*font:.456*h
- const left=margin-font*.06
- text(cover,'Tiffany',left,first,font,-.064,500)
- text(cover,'Wong',left,first+.86*font,font,-.064,500)
- if(tall)globe(cover,.591*w,.575*h,Math.min(w*.368,h*.181))
- else globe(cover,.809*w,.514*h,Math.min(w*.194,h*.351))
+ const cover=make(),base=make(),body=make()
+ text(base,'Tiffany',left,first,font,-.064,500)
+ text(base,'Wong',left,first+.86*font,font,-.064,500)
  const linkY=tall?h*.848:Math.min(h*.831,h-76),size=Math.max(18,Math.min(.044*h,w*(tall?.054:.025)))
- const len=text(cover,'Curriculum vitae',margin,linkY,size,-.043)
+ const len=text(base,'Curriculum vitae',margin,linkY,size,-.043)
  const x=margin+len+size*.84
- line(cover,x,linkY-size*.71,x,linkY,ink,1.55)
- for(const sign of [-1,1])line(cover,x+sign*size*.26,linkY-size*.26,x,linkY,ink,1.55)
+ line(base,x,linkY-size*.71,x,linkY,ink,1.55)
+ for(const sign of [-1,1])line(base,x+sign*size*.26,linkY-size*.26,x,linkY,ink,1.55)
+ cover.drawImage(base.canvas,0,0,w,h)
+ globe(cover,graphic.x,graphic.y,graphic.size)
+ paperTexture(cover,0,0,w,h);paperTexture(base,0,0,w,h)
  const link={x:margin,y:linkY-size*.35-23,w:len+size*1.44}
  const document=cvDocument(frame,data)
  // The closing frame is a crop of exactly what the visitor sees at the
  // bottom of the editorial document. The pixel sampler receives it unchanged.
  paintCvSlice(body,document,frame,document.overflow)
- texture(cover,w,h)
- return {cover:cover.canvas,body:body.canvas,link,document,...document}
+ return {cover:cover.canvas,coverBase:base.canvas,body:body.canvas,link,graphic,document,...document}
+}
+
+// During the page scroll, the graphic compresses toward the editorial rule.
+// The unscrolled cover (also used by the planet's tile resolve) is unchanged.
+export function paintCoverMotion(ctx,pages,frame,page){
+ const {w,h}=frame,{graphic:g}=pages
+ const shift=-Math.floor(page*h),seam=h+shift,f=smooth(0,.94,page)
+ ctx.drawImage(pages.coverBase,0,shift,w,h)
+ ctx.save()
+ ctx.beginPath();ctx.rect(0,0,w,Math.max(0,seam));ctx.clip()
+ const x=mix(g.x,w*.84,f),y=mix(g.y+shift,seam-10,f)
+ const size=g.size*(1-.96*f)
+ ctx.globalAlpha=1-smooth(.84,1,page)
+ globe(ctx,x,y,size)
+ ctx.restore()
 }

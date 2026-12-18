@@ -71,7 +71,8 @@ export class Orbit{
    scene.space(ctx,{...state,surge:speed*1.27,flow:1+.024*ease+.68*close,
       starX:mix(state.starX,cx,align),starY:mix(state.starY,cy,align)})
    if(waiting>.001){
-     solar(ctx,{...state,starX:state.starX-(1-waiting)*w*.22,attenuation:waiting})
+     // During the CV flight the same sun is drawn as the moving foreground cube.
+     if(target?.journey!=='cv')solar(ctx,{...state,starX:state.starX-(1-waiting)*w*.22,attenuation:waiting})
      this.system(scene,state,chosen,approach,reduced)
    }
    if(target){

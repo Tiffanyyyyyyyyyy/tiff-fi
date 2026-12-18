@@ -1,10 +1,11 @@
 // The long editorial CV is painted from the same content model as its
 // accessible controls. A viewport slice becomes the existing pixel gather.
 import {buffer} from '../../light.js'
-const bg='#efcbcc',ink='#171317',muted='#5b4347',accent='#a82c29',rule='#bfa0a1',paper='#fcf1ef',white='#fffdfb'
+import {cvMargin,paperFill} from './palette.js'
+const ink='#171317',muted='#5b4347',accent='#a82c29',rule='#bfa0a1',paper='#fcf1ef',white='#fffdfb'
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v))
 export function cvDocument(frame,data){
- const {w,h}=frame,mobile=w<760,margin=clamp(w*.031,20,54),width=w-2*margin
+ const {w,h}=frame,mobile=w<760,margin=cvMargin(frame),width=w-2*margin
  const fs=clamp(w*.0126,15,18),small=clamp(w*.0098,11.5,13),heading=clamp(w*.02,22,30),gap=clamp(w*.03,22,46)
  const topBand=Math.min(h*.16,Math.max(55,h*.092)),bottomBand=Math.min(h*.13,Math.max(45,h*.082))
  const ops=[],roles=[],tiles=[],links=[]
@@ -59,17 +60,16 @@ export function cvDocument(frame,data){
    line(x,y+sz+3,x+ww,color,1)
    return {h:height,w:ww}
  }
- const big=clamp(w*.063,42,82),heroY=topBand+Math.max(18,h*.018)
+ const heroY=topBand+Math.max(12,h*.012)
  let y=heroY
  y+=txt(data.profile.eyebrow,margin,y,small,width,{font:'Plex',color:muted,track:.035})+12
- y+=txt(data.profile.name,margin,y,big,width,{weight:700,track:-.065,leading:1.04})+14
- y+=txt(data.profile.tagline,margin,y,clamp(w*.018,18,24),width,{weight:500,track:-.025})+20
+ y+=txt(data.profile.tagline,margin,y,clamp(w*.024,21,32),width,{weight:500,track:-.036})+14
  if(data.profile.linkedin){
    const r=arrowLink('LinkedIn ↗',margin,y,small+1,width,ink)
    links.push({id:'linkedin',x:margin,y:y-4,w:r.w+16,h:r.h+12,url:data.profile.linkedin})
    y+=r.h
  }
- y+=Math.max(24,w*.025)
+ y+=Math.max(19,w*.019)
  line(margin,y,w-margin,ink,2);y+=22
  const statCols=mobile?2:4,statGap=mobile?18:gap*.55,statW=(width-(statCols-1)*statGap)/statCols
  const statFont=clamp(w*.031,27,mobile?33:44)
@@ -90,6 +90,7 @@ export function cvDocument(frame,data){
  let ty=timelineY
  const dateW=mobile?Math.min(77,timelineW*.24):Math.min(130,timelineW*.235),itemPad=mobile?10:12
  for(const [i,e] of data.timeline.entries()){
+   if(e.group){ty+=18;ty+=txt(e.group,margin,ty,heading*.73,timelineW,{weight:600})+9}
    const sx=margin+itemPad,bx=margin+dateW+itemPad,bw=timelineW-dateW-itemPad*2
    let dateH=small*1.3*(1+(e.company?lines(e.company,dateW-itemPad,small,400,'Plex',.01).length:0))
    const titleH=lines(e.title,bw,fs,600,'Grotesk',-.012).length*fs*1.24
@@ -165,7 +166,7 @@ export function cvDocument(frame,data){
  }
  const height=Math.max(h,Math.ceil(Math.max(ty,sy)+bottomBand+20))
  const dpr=Math.min(window.devicePixelRatio||1,1.75,Math.sqrt(5000000/(w*height)))
- const c=buffer(w*dpr,height*dpr);c.scale(dpr,dpr);c.fillStyle=bg;c.fillRect(0,0,w,height)
+ const c=buffer(w*dpr,height*dpr);c.scale(dpr,dpr);paperFill(c,0,0,w,height)
  for(const op of ops)op(c)
  return {canvas:c.canvas,dpr,height,overflow:height-h,roles,tiles,links,topBand,bottomBand}
 }
@@ -175,7 +176,6 @@ export function paintCvSlice(c,doc,frame,offset=0,y=0){
  const {w,h}=frame,{canvas,dpr,overflow,topBand,bottomBand}=doc
  const z=clamp(offset,0,overflow)
  c.drawImage(canvas,0,z*dpr,w*dpr,h*dpr,0,y,w,h)
- c.fillStyle=bg
- if(z>0)c.fillRect(0,y,w,topBand)
- c.fillRect(0,y+h-bottomBand,w,bottomBand)
+ if(z>0)paperFill(c,0,y,w,topBand)
+ paperFill(c,0,y+h-bottomBand,w,bottomBand)
 }

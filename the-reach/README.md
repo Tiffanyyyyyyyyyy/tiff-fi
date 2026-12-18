@@ -10,23 +10,23 @@ Use `node --test` for the camera, projection, material, content, scrolling and n
 - /?at=.78 holds the reaching hand as it passes the sun.
 - /?orbit starts at the planets. Choose a planet with a pointer or Tab and Enter. Skip flight takes you to its destination.
 - /projects opens the lighthouse coast. View gallery moves 0.82 viewport heights and Seabed takes you down to the hand. Both also respond to normal document scrolling.
-- /cv opens the cover. Curriculum vitae leads to a scrollable editorial CV containing the personal timeline and selected work. Open a linked role or case study to view details; use Previous, Next or Close to browse. Continue past the end of the document for the unchanged pixel gather. The gold cube leads to the rose dunes. A scroll past the timeline triggers the same ending. Timeline returns to the page.
+- /cv opens the cover. The orbital sun becomes the gold cube as the original planet flight resolves. It circles the cover name, then follows the reading rail as the cover scrolls seamlessly into the editorial CV. Open a linked role or case study to view details; use Previous, Next or Close to browse. Continue past the end of the document for the unchanged pixel gather. The same cube falls from the reading rail into the pixelated palm and remains in the original photographic hand reveal over the rose dunes. The persistent menu links to CV, Projects and the configured contact email. A scroll past the timeline triggers the same ending. Timeline returns to the page.
 - /hello and the link in orbit always open the underwater hand.
 - /?reduce&replay and the system reduced motion preference use still compositions and crossfades. The switch in the tuning panel overrides motion for the current page session.
 
 ## Art direction
 
-The panel at top right has 27 controls. Parameters live in dist/js/camera.js.
+For art-direction review only, add ?tune (or &tune alongside an existing query) to reveal the 27-control tuning panel; the normal visitor interface shows the persistent navigation instead. Parameters live in dist/js/camera.js.
 
 - Planet flight takes 3.85 seconds for Earth and about 3.6 for CV. Coast reveal overlaps the last part of the flight and continues with the same projection and clock. Earth reflection controls the strength of the mirrored limb.
 - Dive length defaults to 1×. All three labels are available together between 0.6 and 1.2 viewport heights. The seabed is two viewport heights below the coast.
 - Beacon trail controls the length of the gold streak. The path in dist/js/journeys/ocean/beacon.js uses separate portrait and landscape curves, with the same tower and palm anchors as the scene.
-- CV gather defaults to 2.15 seconds. The exit samples the timeline into cells, pairs them spatially with the palm and moves each one through an arc. The last part of the movement drops the independent cube into the new silhouette.
+- CV gather defaults to 2.15 seconds. The exit samples the timeline into cells, pairs them spatially with the palm and moves each one through an arc. The last part of the movement drops the same gold cube from its reading-rail position into the new silhouette, on the original catch timing. Its path is in dist/js/journeys/cv/cube-journey.js.
 - Hand transition controls 1.8 seconds of skin reveal after a short hold. Palm light adjusts the gold spill. The two endings share a pose and use different photographed backdrops.
 
 ## Content
 
-Edit dist/content.json for identity, contact, planet settings and journeys. The email placeholder stays inactive until contact.email is populated. Contact also accepts linkedin, booking and review. Keep static headings in dist/index.html in sync.
+Edit dist/content.json for identity, contact, planet settings and journeys. The configured contact.email supplies the mailto links; the menu also provides a copy-email action. Contact also accepts linkedin, booking and review. Keep static headings in dist/index.html in sync.
 
 The three objects in journeys.ocean.slots deliberately have project set to null. The sculptures correspond to the slots in order. The CV profile, impact figures, timeline, case studies, metrics and credentials live in journeys.cv in dist/content.json. The long editorial paper and hit regions are produced by dist/js/journeys/cv/document.js. The original cover and closing snapshot are in paper.js; scroll-map.js inserts document reading time between the existing transitions. Accessible case controls are in exhibits.js.
 

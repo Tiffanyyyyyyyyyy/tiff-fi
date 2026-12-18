@@ -305,7 +305,33 @@ header{pointer-events:none}header a,header button{pointer-events:auto}
 #cvLinks{position:absolute;inset:0;pointer-events:none}
 #cvEntries .cvLink{position:absolute;pointer-events:auto;display:block}
 #cvEntries .cvLink:hover{border-bottom:1px solid #a82c29}
-#cvDetail{background:#efcbcc}
+#cvDetail{background:#fac6d5}
 
 .cvPublicationLink{display:inline-block;color:#a82c29;text-decoration:underline;text-underline-offset:3px;font-size:1rem;font-weight:500}
 .cvPublicationLink:focus-visible{outline:2px solid #a82c29;outline-offset:3px}
+
+/* Persistent navigation: a compact editorial list, with readable contrast
+   from the opening photograph through orbit, travel, paper and the hand. */
+#menuToggle{width:44px;min-width:44px;height:44px;margin-right:-11px;position:relative;border:1px solid #ffffff36;border-radius:50%;background:#08121d72;backdrop-filter:blur(10px);color:#fffdf7}
+#menuToggle svg{width:23px;height:23px;stroke-width:1.65}
+#menuToggle .menuCross,#menuToggle[aria-expanded=true] .menuBars{display:none}
+#menuToggle[aria-expanded=true] .menuCross{display:block}
+#menuToggle:hover,#menuToggle[aria-expanded=true]{color:var(--gold);border-color:#ffffff8c}
+#stage.paper #menuToggle{margin-right:-11px;color:#171317;background:#f5d8dbcc;border-color:#17131738}
+#stage.paper #menuToggle:hover,#stage.paper #menuToggle[aria-expanded=true]{color:#a82c29;border-color:#a82c29}
+#siteMenu{position:absolute;top:calc(100% + 12px);right:0;width:min(285px,calc(100vw - 2 * var(--margin)));max-height:calc(100dvh - var(--vertical) - 74px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;padding:9px 18px 13px;background:#0a1423ed;border:1px solid #ffffff42;box-shadow:0 14px 44px #05091255;backdrop-filter:blur(22px);color:#fffdf7;pointer-events:auto;z-index:8}
+#siteMenu>a{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:13px 0;min-height:48px;border-bottom:1px solid #fff3;font-size:clamp(1.2rem,2vw,1.45rem);font-weight:500;letter-spacing:-.045em}
+#siteMenu>a span{font-size:1rem;color:var(--gold)}
+#siteMenu>a[aria-current=page]{color:var(--gold)}
+#copyEmail{width:100%;gap:12px;justify-content:space-between;font:400 .77rem Plex,monospace;letter-spacing:0;min-height:35px;padding-top:5px;color:#c4cbd2}
+#copyEmail svg{width:16px;height:16px}
+#copyEmail:hover{color:var(--gold)}
+#stage.paper #siteMenu{background:#fff4f0f5;border-color:#17131745;color:#171317;box-shadow:0 14px 44px #481e242b}
+#stage.paper #siteMenu>a{border-bottom-color:#bfa0a1}
+#stage.paper #siteMenu>a span,#stage.paper #siteMenu>a:hover,#stage.paper #siteMenu>a[aria-current=page],#stage.paper #copyEmail:hover{color:#a82c29}
+#stage.paper #copyEmail{color:#5b4347}
+#contactHello:hover{color:var(--gold)}
+@media(max-width:480px){#siteMenu{width:min(260px,calc(100vw - 2 * var(--margin)))}}
+
+#cvCube{width:44px;height:44px}
+#cvCube span{left:100%;top:50%;transform:translateY(-50%);background:#fff4f0;padding:3px 8px;border:1px solid #bfa0a1}

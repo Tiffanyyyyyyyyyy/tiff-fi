@@ -21,7 +21,11 @@ test('approved intro, ten timeline entries, four impact stats and three linked c
  assert.equal(cv.profile.linkedin,'https://www.linkedin.com/in/tiffany-hy-wong/')
  assert.ok(cv.timeline.every(e=>!e.caseId||cv.cases.some(c=>c.id===e.caseId)))
  assert.doesNotMatch(JSON.stringify(cv),/\[ONE|\[DEGREE|\[X\]|7\.5M|placeholder|Download PDF/)
- assert.deepEqual(cv.cases[0].metrics.map(x=>x.value),['~77%','+3pp','+59%','+19%'])
+ assert.deepEqual(cv.stats.map(x=>x.value),['500k → 8M+','45','+59%','+19%'])
+ assert.deepEqual(cv.cases[0].metrics.map(x=>x.value),['~77%','+3pp'])
+ assert.deepEqual(cv.cases[1].metrics.map(x=>x.value),['+59%','+19%','+11%'])
+ assert.ok(!cv.timeline.find(e=>e.id==='fincrime').caseId)
+ assert.equal(cv.timeline.find(e=>e.id==='school').group,'Personal beginnings')
 })
 test('the cover and hand use original transition levels; extra scroll holds the document at level 1',()=>{
  for(const h of [390,768,844])for(const overflow of [0,381,2205]){
@@ -46,7 +50,7 @@ test('long paper layout and hit regions fit desktop, tablet and mobile',()=>{
  try{
    for(const [w,h] of [[1366,768],[390,844],[320,568],[844,390],[768,1024],[1920,1080]]){
      const pages=paper({w,h},cv)
-     assert.equal(pages.roles.length,5);assert.equal(pages.tiles.length,3);assert.equal(pages.links.length,2)
+     assert.equal(pages.roles.length,4);assert.equal(pages.tiles.length,3);assert.equal(pages.links.length,2)
      assert.ok(pages.overflow>0)
      const regions=[...pages.roles,...pages.tiles,...pages.links]
      for(const [i,r] of regions.entries()){
@@ -72,18 +76,19 @@ test('linked timeline and work entries open the right case and browse all three'
  globalThis.document={getElementById:$,createElement:()=>new Node(),activeElement:new Node()}
  try{
    const ctrl=cvExhibits(cv)
-   assert.equal($('cvRoles').children.length,5);assert.equal($('cvExhibits').children.length,3);assert.equal($('cvLinks').children.length,2)
+   assert.equal($('cvRoles').children.length,4);assert.equal($('cvExhibits').children.length,3);assert.equal($('cvLinks').children.length,2)
    assert.equal($('cvLinks').children[1].href,'https://doi.org/10.1002/9781119551966.ch50')
    $('cvRoles').children[0].onclick()
-   assert.equal($('cvDetailTitle').textContent,'Scaled 500k → 8M+')
-   assert.equal($('cvDetailBody').children.find(x=>x.className==='cvMetrics').children.length,4)
-   $('cvNext').onclick();assert.equal($('cvDetailTitle').textContent,'Financial crime risk incidents')
+   assert.equal($('cvDetailTitle').textContent,'Growth through product design')
+   assert.equal($('cvDetailBody').children.find(x=>x.className==='cvMetrics').children.length,3)
+   $('cvPrev').onclick();assert.equal($('cvDetailTitle').textContent,'Building Revolut for teenagers')
+   $('cvNext').onclick();assert.equal($('cvDetailTitle').textContent,'Growth through product design')
    $('cvNext').onclick();assert.equal($('cvDetailTitle').textContent,'AI governance, before LLMs')
    assert.equal($('cvNext').disabled,true)
    assert.equal($('cvDetailBody').children.find(x=>x.className==='cvPublicationLink').href,'https://doi.org/10.1002/9781119551966.ch50')
    $('cvDetailClose').onclick();assert.equal($('cvDetail').open,false)
    $('cvExhibits').children[1].onclick()
-   assert.equal($('cvDetailTitle').textContent,'Financial crime risk incidents')
+   assert.equal($('cvDetailTitle').textContent,'Growth through product design')
    ctrl.close();assert.equal($('cvDetail').open,false)
  }finally{globalThis.document=oldDoc}
 })

@@ -25,12 +25,22 @@
        </button>
        <button hidden id="tune" title="Tune the experience" aria-label="Tune the experience" aria-controls="settings" aria-expanded="false">
        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h4m4 0h12M2 12h12m4 0h4M2 18h6m4 0h10"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg></button>
+       <button id="menuToggle" type="button" aria-label="Open navigation" aria-controls="siteMenu" aria-expanded="false" title="Menu">
+         <svg viewBox="0 0 24 24" aria-hidden="true"><path class="menuBars" d="M3.5 6h17M3.5 12h17M3.5 18h17"/><path class="menuCross" d="m5 5 14 14M19 5 5 19"/></svg>
+       </button>
      </div>
+     <nav id="siteMenu" aria-label="Main navigation" hidden>
+       <a href="/cv" data-destination="cv">CV <span aria-hidden="true">↗</span></a>
+       <a href="/projects" data-destination="ocean">Projects <span aria-hidden="true">↗</span></a>
+       <a href="mailto:hello@tiff.fi" id="menuHello">Say hi <span aria-hidden="true">↗</span></a>
+       <button id="copyEmail" type="button" title="Copy email address"><span>hello@tiff.fi</span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="1"/><path d="M16 5V4H4v12h1"/></svg></button>
+       <span id="copyStatus" class="sr" role="status"></span>
+     </nav>
    </header>
    <div class="intro">
     <h1 id="name">Tiffany Wong</h1>
     <p id="identity">I build products.</p>
-    <p id="proof">Helped scale Revolut Kids &amp; Teens from 500k to 8m users.</p>
+    <p id="proof">Helped scale Revolut Kids &amp; Teens from 500k to 8m+ users.</p>
    </div>
    <p class="sr">Sunlight falls between the fingers of an outstretched hand. The hand breaks into pixels and flies through a star field. The growing sun reveals five planets. Choose Projects to descend to a hidden ocean gallery or CV to visit the pink planet. The lighthouse beam falls into an open palm at the seabed. On the CV planet, the page gathers into a hand above rose dunes.</p>
    <footer id="transport" hidden>
@@ -48,7 +58,7 @@
    <section id="orbits" aria-label="Choose a planet" hidden></section>
    <nav id="destinations" aria-label="Explore" hidden>
      <button id="replayOrbit" aria-label="Replay opening" title="Replay opening"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2.25 6.6M4 4.7V11h6"/></svg></button>
-     <span id="links"></span><a href="/hello" id="hello">Say hi <span aria-hidden="true">↗</span></a>
+     <span id="links"></span><a href="mailto:hello@tiff.fi" id="hello">Say hi <span aria-hidden="true">↗</span></a>
    </nav>
    <button id="land" hidden>Skip flight <span aria-hidden="true">→</span></button>
    <div class="sr" id="announce" role="status"></div>
@@ -76,11 +86,11 @@
        <div id="cvExhibits" role="group" aria-label="Selected work"></div>
      </div>
      <button id="cvTimeline" aria-label="Curriculum vitae" title="View timeline"></button>
-     <button id="cvCube" aria-label="Say hi from the CV" title="Say hi"><span>Say hi</span></button>
+     <button id="cvCube" aria-label="Continue to the receiving hand" title="Continue"><span>Continue</span></button>
      <button id="cvBack" hidden>Timeline</button>
    </section>
    <section id="contact" hidden>
-     <h2 id="contactTitle" tabindex="-1">Say hi.</h2>
+     <h2 id="contactTitle" tabindex="-1"><a id="contactHello" href="mailto:hello@tiff.fi">Say hi.</a></h2>
      <div id="addresses"></div>
      <div id="review"></div>
    </section>

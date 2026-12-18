@@ -1,8 +1,9 @@
-import {paper} from './paper.js'
+import {paper,paintCoverMotion} from './paper.js'
 import {paintCvSlice} from './document.js'
 import {Receiver,cube} from '../../receiver.js'
 import {loadImage,fromDepth} from '../../ending.js'
 import {buffer,glow,hash} from '../../light.js'
+import {pageCube,readingPose,drawRail,fallPose} from './cube-journey.js'
 import {clamp,mix,smooth} from '../../camera.js'
 
 export async function prepare(data){
@@ -97,16 +98,16 @@ export class Resume{
      ctx.drawImage(this.pages.cover,0,0,w,h)
      ctx.restore()
    }
-   ctx.globalAlpha=smooth(.796,.94,trip)
-   const {x,y,size}=this.pin
-   cube(ctx,x,y,size,.79,.285,.25)
    ctx.restore()
  }
  compose(scene,page,still,offset=0){
    const {ctx,frame:{w,h}}=scene
    const {cover,document}=this.pages
    ctx.save()
-   if(page<1)ctx.drawImage(cover,0,still?0:-Math.floor(page*h),w,h)
+   if(page<1){
+     if(still||page<=.001)ctx.drawImage(cover,0,still?0:-Math.floor(page*h),w,h)
+     else paintCoverMotion(ctx,this.pages,scene.frame,page)
+   }
    if(page>0){
      if(still)ctx.globalAlpha=page
      paintCvSlice(ctx,document,scene.frame,offset,still?0:Math.floor(h*(1-page)))
@@ -179,15 +180,15 @@ export class Resume{
    if(q>.654)ctx.drawImage(hand.face,left+660*unit,top+290*unit,1020*unit,540*unit)
    ctx.restore()
  }
- draw(scene,t,page,q,material,still,contact=0,offset=0){
+ draw(scene,t,page,q,material,still,contact=0,offset=0,clock=t){
    if(this.frame!==scene.frame)this.resize(scene.frame)
    const {ctx}=scene,hand=this.receiver
-   const {x,y,size}=this.pin
+   const pose=this.cubePose=pageCube(this.frame,this.pages,page,offset,clock,still)
    if(still){
      if(q<1)this.compose(scene,page,true,offset)
      if(q>0)fromDepth(scene,hand.skin,3,q,undefined,1,true)
      if(q<1){
-       ctx.save();ctx.globalAlpha=1-q;cube(ctx,x,y,size,.79,.285,.25);ctx.restore()
+       ctx.save();ctx.globalAlpha=1-q;drawRail(ctx,this.frame,this.pages,pose,page);cube(ctx,pose.x,pose.y,pose.size,.79,.285,.25);ctx.restore()
      }
      return
    }
@@ -197,11 +198,10 @@ export class Resume{
      hand.finish(scene,t,material,contact)
      return
    }
-   if(!q)this.compose(scene,page,false,offset)
+   if(!q){this.compose(scene,page,false,offset);drawRail(ctx,this.frame,this.pages,pose,page)}
    else this.gather(scene,q)
-   const fall=clamp((q-.482)/.518),arc=Math.sin(Math.PI*fall)
-   const u=mix(x,hand.end.x,1-(1-fall)**1.53),v=mix(y,hand.end.y,fall*fall)
-   const scale=mix(size,58.4*hand.end.unit,smooth(0,1,fall))
-   cube(ctx,u,v,scale,.79+.14*Math.sin(t*1.28)*(1-smooth(0,.74,fall))+.39*arc,.285+.18*arc,.23+.77*fall)
+   const origin=q?readingPose(this.frame,this.pages,this.pages.overflow):pose
+   const {x,y,size,fall,arc}=fallPose(origin,hand.end,q)
+   cube(ctx,x,y,size,.79+.14*Math.sin(clock*1.28)*(1-smooth(0,.74,fall))+.39*arc,.285+.18*arc,.23+.77*fall)
  }
 }

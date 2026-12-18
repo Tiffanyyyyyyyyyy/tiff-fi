@@ -3,7 +3,7 @@
     "brand": "Tiff.fi",
     "name": "Tiffany Wong",
     "line": "I build products.",
-    "proof": "Helped scale Revolut Kids & Teens from 500k to 8m users."
+    "proof": "Helped scale Revolut Kids & Teens from 500k to 8m+ users."
   },
   "planets": [
     {
@@ -71,19 +71,19 @@
       "stats": [
         {
           "value": "500k → 8M+",
-          "description": "users on Revolut Youth while I was Product Owner"
+          "description": "users on Revolut Youth"
         },
         {
-          "value": "45+",
+          "value": "45",
           "description": "markets served by the product"
         },
         {
-          "value": "2",
-          "description": "Responsible AI working groups led, at PwC and Deloitte, before LLMs"
+          "value": "+59%",
+          "description": "top-of-funnel volume through privacy-first onboarding"
         },
         {
-          "value": "1",
-          "description": "startup co-founded after I graduated. It failed; I'm building again."
+          "value": "+19%",
+          "description": "relative Youth-to-Adult conversion uplift in one year"
         }
       ],
       "timeline": [
@@ -98,8 +98,8 @@
           "when": "2023–Now",
           "company": "Revolut",
           "title": "Product Owner · Youth",
-          "description": "Scaled 500k → 8M+ users across 45+ markets.",
-          "caseId": "youth"
+          "description": "Led the Youth & Teen Lifecycle squad across acquisition, engagement and graduation. Helped scale 500k → 8M+ users across 45 markets.",
+          "caseId": "growth"
         },
         {
           "id": "youth-ops",
@@ -114,8 +114,7 @@
           "when": "2020–2021",
           "company": "Revolut",
           "title": "Business Controls Officer · Fincrime Product",
-          "description": "Joined during COVID while benched as a consultant. Worked on financial crime risk incidents.",
-          "caseId": "fincrime"
+          "description": "Worked on financial crime risk incidents."
         },
         {
           "id": "deloitte",
@@ -130,14 +129,14 @@
           "when": "2017–2020",
           "company": "PwC UK",
           "title": "Risk Consultant",
-          "description": "Started an AI framework working group before LLMs. Everyone said it was decades away; two years later, ChatGPT launched.",
+          "description": "Started an AI framework working group before LLMs.",
           "caseId": "ai"
         },
         {
           "id": "startup",
           "when": "After uni",
           "title": "Co-founder & accidental CTO · Graduate-recruitment startup",
-          "description": "Built our tool in VBA at a careers fair. It failed spectacularly but I learnt a lesson."
+          "description": "Built our tool in VBA at a careers fair. It failed; I’m building again."
         },
         {
           "id": "university",
@@ -149,7 +148,8 @@
           "id": "school",
           "when": "Age 13–14",
           "title": "Rejected · then moved to the UK alone",
-          "description": "Stood outside a school office for 30 minutes, went in anyway, got rejected. A year later, I left for the UK on my own."
+          "description": "Stood outside a school office for 30 minutes, went in anyway, got rejected. A year later, I left for the UK on my own.",
+          "group": "Personal beginnings"
         },
         {
           "id": "name",
@@ -163,24 +163,24 @@
           "id": "youth",
           "number": "01",
           "context": "REVOLUT YOUTH · 2022–2026",
-          "title": "Scaled 500k → 8M+",
+          "title": "Building Revolut for teenagers",
           "sections": [
             {
-              "label": "PROBLEM",
+              "label": "OPPORTUNITY",
               "text": "Identified teens as a growth opportunity."
             },
             {
               "label": "WHAT I DID",
-              "text": "Launched independent Teen Accounts in 5 markets."
+              "text": "Drove a pivot in Youth strategy and launched independent Teen Accounts in 5 markets."
             },
             {
               "label": "OUTCOME",
-              "text": "+59% top-of-funnel volume in 3 months."
+              "text": "+3pp long-term retention from independent Teen Accounts."
             }
           ],
-          "detailTitle": "Scaled 500k → 8M+",
+          "detailTitle": "Building Revolut for teenagers",
           "meta": "Product Owner · Youth | Product Operations · Youth",
-          "summary": "Leading the Youth & Teen Lifecycle squad across acquisition, engagement and graduation. Helped scale Revolut Youth from 500k to 8M+ users across 45 markets.",
+          "summary": "Identified teens as a growth opportunity and drove a pivot in Youth strategy towards teens. Helped scale Revolut Youth from 500k to 8M+ users across 45 markets.",
           "metrics": [
             {
               "value": "~77%",
@@ -189,7 +189,35 @@
             {
               "value": "+3pp",
               "label": "Long-term retention from independent Teen Accounts launched in 5 markets"
+            }
+          ],
+          "notes": [
+            "Launched independent Teen Accounts in 5 markets, driving +3pp long-term retention."
+          ]
+        },
+        {
+          "id": "growth",
+          "number": "02",
+          "context": "REVOLUT YOUTH · 2023–NOW",
+          "title": "Growth through product design",
+          "detailTitle": "Growth through product design",
+          "meta": "Product Owner · Youth",
+          "sections": [
+            {
+              "label": "CHALLENGE",
+              "text": "Youth acquisition and Youth-to-Adult conversion."
             },
+            {
+              "label": "WHAT I DID",
+              "text": "Unlocked privacy-first onboarding and redesigned personalised signup."
+            },
+            {
+              "label": "OUTCOME",
+              "text": "+59% top-of-funnel volume in 3 months; +19% relative conversion in one year."
+            }
+          ],
+          "summary": "Leading the Youth & Teen Lifecycle squad across acquisition, engagement and graduation.",
+          "metrics": [
             {
               "value": "+59%",
               "label": "Top-of-funnel volume in 3 months through privacy-first onboarding"
@@ -197,28 +225,16 @@
             {
               "value": "+19%",
               "label": "Relative Youth-to-Adult conversion uplift in one year"
+            },
+            {
+              "value": "+11%",
+              "label": "Immediate relative uplift from a personalised signup redesign"
             }
           ],
           "notes": [
-            "Identified teens as a growth opportunity and drove a pivot in Youth strategy towards teens.",
             "Unlocked privacy-first onboarding, increasing top-of-funnel volume by 59% in 3 months.",
-            "A personalised signup redesign delivered an immediate +11% relative conversion uplift and was subsequently adopted across Revolut."
+            "Increased Youth-to-Adult conversion by 19% relative uplift in one year, including an immediate +11% relative uplift from a personalised signup redesign, subsequently adopted across Revolut."
           ]
-        },
-        {
-          "id": "fincrime",
-          "number": "02",
-          "context": "FINCRIME CONTROLS · 2020–2021",
-          "title": "Financial crime risk incidents",
-          "sections": [
-            {
-              "label": "WHAT I DID",
-              "text": "Worked on financial crime risk incidents within Revolut’s Fincrime Product function."
-            }
-          ],
-          "detailTitle": "Financial crime risk incidents",
-          "meta": "Business Controls Officer · Fincrime Product | Nov 2020 – Dec 2021",
-          "summary": "Joined during COVID while benched as a consultant. Worked on financial crime risk incidents within Revolut’s Fincrime Product function."
         },
         {
           "id": "ai",
@@ -235,15 +251,15 @@
               "text": "Led Responsible AI working groups at PwC and Deloitte."
             },
             {
-              "label": "OUTCOME",
-              "text": "Failed to find Product Market Fit."
+              "label": "RESEARCH",
+              "text": "Co-authored a Wiley chapter on AI and business ethics in financial markets."
             }
           ],
           "detailTitle": "AI governance, before LLMs",
           "meta": "Risk Consultant · PwC UK and Deloitte UK",
           "summary": "Initiated and led Responsible AI working groups before LLMs, piloting a framework to make AI safe and fair.",
           "notes": [
-            "Started an AI framework working group before LLMs. Everyone said it was decades away; two years later, ChatGPT launched.",
+            "Initiated and led Responsible AI working groups before LLMs, piloting a framework to make AI safe and fair.",
             "Failed to find Product Market Fit.",
             "Co-authored “AI and Business Ethics in Financial Markets” with Daniel Liebau, published in The AI Book (Wiley, 2020)."
           ],
@@ -276,7 +292,7 @@
     }
   },
   "contact": {
-    "email": "",
+    "email": "hello@tiff.fi",
     "linkedin": "",
     "booking": "",
     "review": null

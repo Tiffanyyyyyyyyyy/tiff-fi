@@ -188,3 +188,40 @@ test('all deep links serve the shared scene and controls',()=>{
  const root=readFileSync('dist/index.html','utf8')
  for(const route of ['projects','cv','hello'])assert.equal(readFileSync('dist/'+route+'/index.html','utf8'),root)
 })
+
+import {arrivalPose,coverOrbit,pageCube,readingPose,fallPose} from '../dist/js/journeys/cv/cube-journey.js'
+import {cvMargin} from '../dist/js/journeys/cv/palette.js'
+
+test('CV sun, cover orbit, reading rail and receiving hand share continuous endpoints',()=>{
+ const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-7)
+ for(const [w,h] of screens){
+   const frame=framing(w,h),clock=9.37
+   const s=shot(frame,1,clock,defaults,{x:0,y:0})
+   const start=arrivalPose(frame,s,0,clock),land=arrivalPose(frame,s,1,clock)
+   near(start.x,s.starX);near(start.y,s.starY);near(start.sunRadius,s.sunRadius)
+   assert.equal(start.morph,0);assert.equal(land.morph,1)
+   const orbit=coverOrbit(frame,clock)
+   near(land.x,orbit.x);near(land.y,orbit.y);near(land.size,orbit.size)
+   for(let t=0;t<=10;t+=.02){
+     const {x,y,size}=coverOrbit(frame,t)
+     assert.ok([x,y,size].every(Number.isFinite))
+     assert.ok(x-size*1.5>=0&&x+size*1.5<=w&&y-size*1.5>=0&&y+size*1.5<=h)
+   }
+   const pages={topBand:65,bottomBand:32,overflow:h*2}
+   const from=pageCube(frame,pages,0,0,clock)
+   near(from.x,orbit.x);near(from.y,orbit.y);near(from.size,orbit.size)
+   let prevY=0
+   for(let i=0;i<=100;i++){
+     const pose=readingPose(frame,pages,pages.overflow*i/100)
+     assert.ok(pose.y>=prevY)
+     assert.ok(pose.x+pose.size*1.5<cvMargin(frame))
+     near(pose.progress,i/100)
+     prevY=pose.y
+   }
+   const rail=pageCube(frame,pages,1,pages.overflow,clock)
+   const end=palmLayout(frame)
+   const hold=fallPose(rail,end,.482),catchPose=fallPose(rail,end,1)
+   near(hold.x,rail.x);near(hold.y,rail.y);near(hold.size,rail.size)
+   near(catchPose.x,end.x);near(catchPose.y,end.y);near(catchPose.size,58.4*end.unit)
+ }
+})

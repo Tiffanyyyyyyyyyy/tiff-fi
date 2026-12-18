@@ -8,6 +8,7 @@ import {fromDepth,preparePalm} from './ending.js'
 import {buffer} from './light.js'
 import {cvExhibits} from './journeys/cv/exhibits.js'
 import {cvLength,cvScrollRange,cvScrollDepth,cvScrollOffset} from './journeys/cv/scroll-map.js'
+import {drawArrivalCube} from './journeys/cv/cube-journey.js'
 
 const $=id=>document.getElementById(id)
 const stage=$('stage'),intro=document.querySelector('.intro')
@@ -18,7 +19,7 @@ const settings={...defaults},sound=new Sound()
 let reduced=preference.matches||params.has('reduce'),progress=0,clock=0,playing=true
 let last=0,frameRequest=0,dirty=true,ready=false,average=0,quality=1,samples=0
 let cvControls,orbit,content,mode='intro',time=0,selected=-1,journey=null,serial=0,skipFlight=false
-let frozen=null,fadeTime=0,fadeDuration=0
+let frozen=null,fadeTime=0,fadeDuration=0,routePending=0
 const pointer={x:0,y:0}
 const images=['./assets/hand/reach.webp','./assets/veil.webp','./assets/hand/day.webp'].map(url=>{
  const img=new Image();img.src=url;return img
@@ -64,6 +65,9 @@ function change(next,duration=0){
  $('tune').style.opacity=''
  $('tune').inert=false
  mode=stage.dataset.mode=next
+ for(const link of $('siteMenu').querySelectorAll('[data-destination]')){
+   if(link.dataset.destination===next)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current')
+ }
  $('transport').hidden=next!=='intro'
  $('destinations').hidden=$('orbits').hidden=next!=='orbit'
  $('coast').hidden=next!=='ocean'
@@ -199,7 +203,11 @@ function bindContent(data){
  })
  // Navigation is separate from the hit areas, so both remain keyboard accessible.
  $('links').prepend($('links').lastChild)
- if(contact.email)anchor($('addresses'),contact.email,'mailto:'+contact.email)
+ if(contact.email){
+   for(const id of ['hello','menuHello','contactHello'])$(id).href='mailto:'+contact.email
+   $('copyEmail').querySelector('span').textContent=contact.email
+   anchor($('addresses'),contact.email,'mailto:'+contact.email)
+ }
  else{
     const note=document.createElement('small');note.textContent='Email coming soon'
     $('addresses').append(note)
@@ -272,12 +280,15 @@ async function route(){
  const path=url.pathname.replace(/\/index\.html$/,'').replace(/\/$/,'')
  const planet=content.planets.find(p=>p.journey&&content.journeys[p.journey].path===path)
  if(planet||path==='/hello'){
-    const j=await prepare(planet?.journey||'hello')
-    if(token!==serial)return
-    journey=j
-    if(planet)remember('seen-'+planet.id)
-    change(j.id,scene.canvas.classList.contains('live')?.48:0)
-    if(j.id==='ocean')time=3*settings.tilt
+    routePending=token
+    try{
+      const j=await prepare(planet?.journey||'hello')
+      if(token!==serial)return
+      journey=j
+      if(planet)remember('seen-'+planet.id)
+      change(j.id,scene.canvas.classList.contains('live')?.48:0)
+      if(j.id==='ocean')time=3*settings.tilt
+    }finally{if(routePending===token)routePending=0}
     return
  }
  if(url.searchParams.has('at')){
@@ -352,14 +363,14 @@ function drawCv(dt){
  const target=reduced?(y<=1?y:1+(y-1)/(cvLength-1)):y>=1.25?span:Math.min(y,1.18)
  const {level,page,gather,age,material}=advance(descent,target,dt,true,reduced,settings)
  const offset=cvScrollOffset(scrollY,scene.frame.h,cvOverflow())
- journey.draw(scene,time,page,gather,material,reduced,age,offset)
- const {pin,pages:{link}}=journey
+ journey.draw(scene,time,page,gather,material,reduced,age,offset,clock)
+ const {cubePose,pages:{link}}=journey
  cvControls.draw(journey.pages,page>=.999&&gather===0,offset,scene.frame)
  const pinButton=$('cvCube'),cta=$('cvTimeline')
  const paper=gather<.35
  stage.classList.toggle('paper',paper)
  const shade=reduced?1:1-smooth(.18,.32,gather)+smooth(.407,.551,gather)
- mark.style.opacity=shade*(reduced?1:1-smooth(.039,.183,page)+smooth(.91,1,page))
+ mark.style.opacity=shade
  $('return').style.opacity=mark.style.opacity
  const free=reduced?1:1-smooth(.18,.32,gather)+smooth(.648,.74,gather)
  $('tune').style.opacity=free
@@ -368,8 +379,8 @@ function drawCv(dt){
  cta.style.left=link.x+'px'
  cta.style.top=(link.y-(reduced?0:page*scene.frame.h))+'px'
  cta.style.width=link.w+'px'
- pinButton.hidden=gather>.01
- pinButton.style.top=pin.y+'px';pinButton.style.left=pin.x+'px'
+ pinButton.hidden=gather>.01||page<.999||offset<Math.max(0,cvOverflow()-30)
+ if(cubePose){pinButton.style.top=cubePose.y+'px';pinButton.style.left=cubePose.x+'px'}
  const contact=reduced?gather:smooth(.52,.95,material)
  showContact(contact)
  setOpacity($('cvBack'),contact)
@@ -434,12 +445,13 @@ function tick(timestamp){
       }else{
         if(trip<.782)orbit.draw(scene,t,1,selected,trip)
         journey?.approach(scene,trip)
+        drawArrivalCube(scene,trip,t)
         stage.classList.toggle('paper',trip>.635)
         mark.style.opacity=1-smooth(.477,.566,trip)+smooth(.65,.835,trip)
         $('tune').style.opacity=mark.style.opacity
       }
     }
-    if((skipFlight||trip>=1)&&journey){landing();schedule();return}
+    if((skipFlight||trip>=1)&&journey&&!routePending){landing();schedule();return}
     break
   }
   case 'hello': {
@@ -516,7 +528,7 @@ $('cvTimeline').onclick=$('cvBack').onclick=e=>jump(1,e.currentTarget)
 $('cvCube').onclick=e=>jump(span,e.currentTarget)
 $('dive').onclick=e=>jump(galleryStop,e.currentTarget)
 $('depthLink').onclick=e=>jump(depth()>1.45?galleryStop:span,e.currentTarget)
-for(const link of [$('hello'),$('return'),document.querySelector('.wordmark')]){
+for(const link of [$('return'),document.querySelector('.wordmark')]){
  link.onclick=e=>{
    if(e.ctrlKey||e.shiftKey||e.metaKey)return
    e.preventDefault()
@@ -525,22 +537,56 @@ for(const link of [$('hello'),$('return'),document.querySelector('.wordmark')]){
    route().catch(fail)
  }
 }
+function setMenu(open,restoreFocus=false){
+ $('siteMenu').hidden=!open
+ $('menuToggle').setAttribute('aria-expanded',String(open))
+ $('menuToggle').setAttribute('aria-label',open?'Close navigation':'Open navigation')
+ if(restoreFocus)$('menuToggle').focus({preventScroll:true})
+}
+$('menuToggle').onclick=()=>setMenu($('siteMenu').hidden)
+for(const link of $('siteMenu').querySelectorAll('[data-destination]')){
+ link.onclick=e=>{
+   if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||!ready)return
+   e.preventDefault()
+   setMenu(false,true)
+   history.pushState({},'',link.href)
+   route().catch(fail)
+ }
+}
+$('menuHello').onclick=()=>setMenu(false,true)
+$('copyEmail').onclick=async()=>{
+ const address=content?.contact?.email||'hello@tiff.fi'
+ const status=$('copyStatus'),label=$('copyEmail').querySelector('span')
+ try{
+   await navigator.clipboard.writeText(address)
+   status.textContent='Email address copied'
+   label.textContent='Email copied'
+   setTimeout(()=>{label.textContent=address},1800)
+ }catch{
+   // The address remains visible and selectable if clipboard access is denied.
+   status.textContent='Select and copy '+address
+   const selection=window.getSelection(),range=document.createRange()
+   range.selectNodeContents(label);selection.removeAllRanges();selection.addRange(range)
+ }
+}
 function skip(){if(mode==='travel'){skipFlight=true;refresh()}}
 addEventListener('keydown',e=>{
- if(e.key==='Escape'&&!$('settings').hidden)panel(false)
- else if(!e.repeat&&e.key!=='Tab'&&!e.target.closest('#settings'))skip()
+ if(e.key==='Escape'&&!$('siteMenu').hidden){e.preventDefault();setMenu(false,true)}
+ else if(e.key==='Escape'&&!$('settings').hidden)panel(false)
+ else if(!e.repeat&&e.key!=='Tab'&&!e.target.closest('#settings,#siteMenu,#menuToggle'))skip()
 })
 addEventListener('pointerdown',e=>{
  if(!$('settings').hidden&&!$('settings').contains(e.target)&&!$('tune').contains(e.target))panel(false)
+ if(!$('siteMenu').hidden&&!$('siteMenu').contains(e.target)&&!$('menuToggle').contains(e.target))setMenu(false)
 },{passive:true})
 $('land').onclick=skip
 stage.addEventListener('click',e=>{
- if(e.target.closest('button,a,aside'))return
+ if(e.target.closest('button,a,aside,nav'))return
  skip()
 })
 let prev
 addEventListener('pointermove',e=>{
- if(reduced||e.target.closest('aside'))return
+ if(reduced||e.target.closest('aside,#siteMenu,#menuToggle'))return
  const x=e.clientX/innerWidth,y=e.clientY/innerHeight
  if(mode==='ocean'&&depth()<.43&&prev)journey.stir(x,y,x-prev.x,y-prev.y,settings.stir)
  prev={x,y}
@@ -559,7 +605,7 @@ async function init(){
  const [data]=await Promise.all([fetch('./content.json').then(r=>r.json()),...images.map(img=>img.decode())])
  bindContent(data);resize();setMotion(reduced)
  await route().catch(fail)
- ready=true;labels();$('tune').hidden=false
+ ready=true;labels();$('tune').hidden=!params.has('tune')
  new ResizeObserver(entries=>{
    const {width,height}=entries[0].contentRect
    if(Math.round(width)!==scene.frame.w||Math.round(height)!==scene.frame.h)resize()

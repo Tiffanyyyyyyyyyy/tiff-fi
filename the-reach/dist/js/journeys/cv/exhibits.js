@@ -42,7 +42,7 @@ export function cvExhibits(data){
  for(const s of data.stats)stat.append(el('li',s.value+' '+s.description))
  semantic.append(stat,el('h3','Timeline'))
  const list=el('ol')
- for(const e of data.timeline)list.append(el('li',[e.when,e.company,e.title,e.description].filter(Boolean).join('. ')))
+ for(const e of data.timeline)list.append(el('li',[e.group,e.when,e.company,e.title,e.description].filter(Boolean).join('. ')))
  semantic.append(list,el('h3','Credentials & research'))
  for(const e of data.credentials)semantic.append(el('p',[e.label,e.text,e.description].filter(Boolean).join(' · ')))
  semantic.append(el('h3','Selected work'))
