@@ -2,8 +2,9 @@
   "identity": {
     "brand": "Tiff.fi",
     "name": "Tiffany Wong",
-    "line": "I build products.",
-    "proof": "Helped scale Revolut Kids & Teens from 500k to 8m+ users."
+    "line": "I build products",
+    "proof": "Building this for fun - Animation and transition mainly Astra 6.3 (It's gonna age quickly, isn't it)",
+    "invitation": "Check my CV and things I vibecoded if you wish"
   },
   "planets": [
     {
@@ -293,7 +294,7 @@
   },
   "contact": {
     "email": "hello@tiff.fi",
-    "linkedin": "",
+    "linkedin": "https://www.linkedin.com/in/tiffany-hy-wong/",
     "booking": "",
     "review": null
   },

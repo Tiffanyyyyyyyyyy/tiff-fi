@@ -37,7 +37,8 @@ header{top:calc(var(--vertical) + env(safe-area-inset-top) - 6px)}
 .intro{top:46%;transform:translateY(-50%);max-width:54%;right:auto;text-shadow:0 1px 30px #0c111b2d}
 h1{word-spacing:.057em;letter-spacing:-.055em;line-height:.98;font-weight:510;font-size:min(7.6vw,15.5vh);margin-left:-.042em}
 #identity{font-weight:500;letter-spacing:-.041em;font-size:clamp(1.25rem,1.91vw,2.3rem);margin-top:clamp(18px,2.9vh,40px)}
-#proof{font-size:clamp(1rem,1.24vw,1.5rem);font-weight:400;letter-spacing:-.02em;margin-top:.34em;text-wrap:balance}
+:is(#proof,#invitation){font-size:clamp(.9rem,1.12vw,1.22rem);font-weight:400;line-height:1.35;letter-spacing:-.012em;margin-top:.48em;max-width:39em;text-wrap:pretty}
+#invitation{margin-top:.64em}
 footer{bottom:calc(var(--vertical) + env(safe-area-inset-bottom))}
 .time{gap:20px}
 #play{border:1px solid #fffc;width:44px;height:44px;border-radius:50%}
@@ -65,7 +66,7 @@ input[type=range]::-moz-range-thumb{width:8px;height:8px;border:none;border-radi
 @media(max-aspect-ratio:11/10){
  .intro{top:calc(11vh + 42px);max-width:90%;transform:none}
  h1{font-size:min(13.5vw,10vh)}
- #proof{font-size:1rem}
+ :is(#proof,#invitation){font-size:.9rem}
  #identity{margin-top:1rem}
  .scrim{background:linear-gradient(0deg,rgba(0,5,15,.56),transparent 22%,transparent 55%,rgba(3,10,20,.32) 74%,rgba(0,3,15,.25))}
  .plate{background-position:center,80% bottom;background-size:100% 100%,auto 74%;background-repeat:no-repeat;background-color:#101e2d}
@@ -78,7 +79,7 @@ input[type=range]::-moz-range-thumb{width:8px;height:8px;border:none;border-radi
  .intro{top:calc(10svh + 37px + env(safe-area-inset-top))}
  h1{font-size:min(13.5vw,9.6svh)}
  #identity{margin-top:.74em;font-size:clamp(1.05rem,4.7vw,1.28rem)}
- #proof{max-width:22em;font-size:clamp(.92rem,3.8vw,1.1rem);line-height:1.35;letter-spacing:-.024em;text-wrap:pretty}
+ :is(#proof,#invitation){max-width:100%;font-size:clamp(.82rem,3.5vw,.94rem);line-height:1.35;letter-spacing:-.012em;text-wrap:pretty}
  #skip,.track{font-size:.88rem}
  .time{gap:14px}
  #timeline{width:29vw}
@@ -90,7 +91,7 @@ input[type=range]::-moz-range-thumb{width:8px;height:8px;border:none;border-radi
  .intro{top:45%;max-width:55%}
  h1{font-size:min(7vw,15vh)}
  #identity{font-size:1.03rem;margin-top:10px}
- #proof{font-size:.9rem}
+ :is(#proof,#invitation){font-size:.85rem}
  #play{width:40px;height:40px;min-height:40px}
 }
 @media(prefers-reduced-motion:reduce){*,*:after,*:before{animation:none!important;transition:none!important}}
@@ -149,6 +150,8 @@ header{z-index:3}
 #coastTitle h2,#contact h2{font-weight:500;font-size:clamp(4rem,min(8.8vw,17.4vh),12rem);letter-spacing:-.07em;line-height:1}
 #contact{position:absolute;left:var(--margin);top:50%;transform:translateY(-50%);max-width:52%}
 #addresses{display:flex;align-items:flex-start;flex-flow:column;gap:.51rem;font-size:clamp(1.3rem,2vw,2.6rem);margin-top:1.65em;letter-spacing:-.035em;overflow-wrap:anywhere}
+#addresses .contact-links{display:flex;flex-wrap:wrap;align-items:baseline;gap:.4em 1em}
+#addresses .contact-links a{white-space:nowrap}
 #addresses a{padding:.08em 0;border-bottom:1px solid currentColor}
 #addresses small{font-size:1rem;color:#ddd5cc}
 #addresses .book{font-size:.82em;color:var(--gold);margin-top:.84em}
@@ -183,20 +186,20 @@ header{z-index:3}
 #stage:is([data-mode=orbit],.leaving) .intro{transform:translateY(-50%) scale(.736)}
 @media(max-aspect-ratio:11/10){#stage:is([data-mode=orbit],.leaving) .intro{transform:scale(.91)}}
 @media(min-aspect-ratio:11/10){
- #stage:is([data-mode=orbit],.leaving) #proof{font-size:clamp(1.24rem,1.52vw,2rem)}
+ #stage:is([data-mode=orbit],.leaving) :is(#proof,#invitation){font-size:clamp(1.02rem,1.3vw,1.5rem)}
  #stage:is([data-mode=orbit],.leaving) #identity{font-size:clamp(1.53rem,2.1vw,2.4rem)}
 }
-#stage[data-mode=orbit] :is(#identity,#proof){transition:font-size 1s}
+#stage[data-mode=orbit] :is(#identity,#proof,#invitation){transition:font-size 1s}
 #stage.still *{animation:none!important;transition:none!important}
 
 @media(max-aspect-ratio:11/10) and (max-height:690px){
  .intro{top:calc(7svh + 30px + env(safe-area-inset-top))}
- #proof{font-size:.84rem;line-height:1.23}
+ :is(#proof,#invitation){font-size:.8rem;line-height:1.25}
  #identity{font-size:.995rem;margin-top:.43em}
  h1{font-size:min(13.2vw,7svh)}
 }
 @media(max-aspect-ratio:11/10) and (max-height:540px){
- #stage:is([data-mode=orbit],.leaving) #proof{display:none}
+ #stage:is([data-mode=orbit],.leaving) :is(#proof,#invitation){font-size:.74rem;line-height:1.2;margin-top:.3em}
 }
 @media(max-width:375px) and (orientation:portrait){
  #destinations{gap:4.6vw}

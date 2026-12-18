@@ -167,7 +167,7 @@ function bindContent(data){
  content=data
  cvControls=cvExhibits(data.journeys.cv)
  const {identity,planets,contact}=content
- for(const [id,text] of [['name',identity.name],['identity',identity.line],['proof',identity.proof]]){
+ for(const [id,text] of [['name',identity.name],['identity',identity.line],['proof',identity.proof],['invitation',identity.invitation]]){
    if(text)$(id).textContent=text
  }
  if(identity.brand)document.querySelector('.wordmark').lastChild.textContent=identity.brand
@@ -203,16 +203,25 @@ function bindContent(data){
  })
  // Navigation is separate from the hit areas, so both remain keyboard accessible.
  $('links').prepend($('links').lastChild)
+ const contactLinks=document.createElement('div')
+ contactLinks.className='contact-links'
+ $('addresses').append(contactLinks)
  if(contact.email){
    for(const id of ['hello','menuHello','contactHello'])$(id).href='mailto:'+contact.email
    $('copyEmail').querySelector('span').textContent=contact.email
-   anchor($('addresses'),contact.email,'mailto:'+contact.email)
+   anchor(contactLinks,contact.email,'mailto:'+contact.email)
  }
  else{
     const note=document.createElement('small');note.textContent='Email coming soon'
-    $('addresses').append(note)
+    contactLinks.append(note)
  }
- if(contact.linkedin)anchor($('addresses'),'LinkedIn ↗',contact.linkedin)
+ const menuLinkedin=$('menuLinkedin')
+ menuLinkedin.hidden=!contact.linkedin
+ if(contact.linkedin){
+   menuLinkedin.href=contact.linkedin
+   const linkedin=anchor(contactLinks,'LinkedIn',contact.linkedin)
+   linkedin.target='_blank';linkedin.rel='noopener noreferrer'
+ }
  if(contact.booking)anchor($('addresses'),'Book 20 min ↗',contact.booking,'book')
  $('review').textContent=contact.review||''
  for(const {placeholder} of content.journeys.ocean.slots){
@@ -553,7 +562,7 @@ for(const link of $('siteMenu').querySelectorAll('[data-destination]')){
    route().catch(fail)
  }
 }
-$('menuHello').onclick=()=>setMenu(false,true)
+$('menuHello').onclick=$('menuLinkedin').onclick=()=>setMenu(false,true)
 $('copyEmail').onclick=async()=>{
  const address=content?.contact?.email||'hello@tiff.fi'
  const status=$('copyStatus'),label=$('copyEmail').querySelector('span')
