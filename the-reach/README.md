@@ -35,3 +35,7 @@ The four entries in journeys.ocean.slots define the gallery prompts. A null URL 
 Three.js handles the opening hand, camera, sphere intersections, star field, gallery geometry, cube and motion curve. A custom Canvas 2D renderer projects these geometries and bounds pixel work. The terrain is a continuous elevation mesh centred on a fictional lighthouse. The source generator in tools/terrain.cpp recreates dist/assets/coast/headland.bin. The renderer caches the detailed final shore and only recalculates it while moving. The sky is reflected in the ripples. A reversible, refracting waterline separates air and sea. The sky and waves stop rendering under the surface.
 
 The photo-style opening, skies, nebula, ocean, dunes and receiving hands were generated for this project. The photo and voxel materials share landmarks in a 1672 × 941 reference frame. Adjust dist/js/receiver.js and dist/js/ending.js when changing the pose or the cube position. All assets are local. No video file is played by the site.
+
+## Coast walk
+
+Open /projects/ and choose Walk the coast. Use WASD or up/down to move, left/right to turn and drag to look around. A touch joystick appears on narrow or touch screens. Escape or Back to Projects restores the gallery entrance. The walk loads on demand and uses WebGL 2 with a software renderer for browsers without WebGL 2. Reduced motion holds the sky and water still.

@@ -67,9 +67,12 @@ export class Aurora{
        const glow=reveal*Math.exp(-d*d*.76)*(1-smooth(.33,.54,v))
        const g=glow*(.09+.91*green*green)*(.68+.32*Math.cos(36*b+t))
        const c=glow*(.08+.92*blue*blue)*(.65+.35*Math.sin(31*a-t))
-       data[k]=11*g+3*c
-       data[k+1]=144*g+93*c
-       data[k+2]=72*g+139*c
+       // A narrow pink glint follows a few folds of the curtain.
+       const fold=Math.cos(18*a-t*.72+.6*Math.sin(9*b))
+       const pink=glow*smooth(.91,1,fold)*(.52+.48*Math.sin(8*a+t*.33)**2)
+       data[k]=11*g+3*c+112*pink
+       data[k+1]=(144*g+93*c)*(1-.72*pink)+6*pink
+       data[k+2]=(72*g+139*c)*(1-.64*pink)+41*pink
        data[k+3]=255
      }
    }

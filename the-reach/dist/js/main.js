@@ -349,6 +349,7 @@ function drawOcean(dt){
  const {title,captions,bed}=stageCues
  const coast=reduced?1:smooth(.8,1.18,time/settings.tilt)
  setOpacity($('coastTitle'),title*coast)
+ walkButton.inert=title*coast<.5
  const down=coast*(1-smooth(0,.12,depth()))
  setOpacity($('dive'),down)
  $('dive').inert=down<.35
@@ -440,6 +441,7 @@ function drawIntro(dt){
  if(playing&&progress>=1){track('intro_completed');enterOrbit()}
 }
 function tick(timestamp){
+ if(walkView.open){frameRequest=0;return}
  frameRequest=0
  if(resizePending){resizePending=false;resize()}
  const moving=mode==='intro'?playing:mode==='travel'?!skipFlight:!reduced
@@ -708,3 +710,25 @@ async function init(){
  refresh()
 }
 init().catch(error=>console.error('Tiff.fi could not start the scene.',error))
+
+const walkButton=document.createElement('button')
+walkButton.id='walkCoast'
+walkButton.innerHTML='Walk the coast <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>'
+$('coastTitle').append(walkButton)
+const walkView=document.createElement('dialog')
+walkView.id='walkView'
+walkView.setAttribute('aria-label','Coast walk')
+walkView.innerHTML='<canvas></canvas><button><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m7-7-7 7 7 7"/></svg>Back to Projects</button><p><span>WASD to walk · Drag to look around</span><em>Move with the joystick<br>Drag to look around</em></p><div class="stick"><i></i></div>'
+document.body.append(walkView)
+walkView.querySelector('button').onclick=()=>walkView.close()
+walkView.onclose=()=>{last=0;refresh()}
+walkButton.onclick=async()=>{
+ try{
+   const {explore}=await import('./journeys/ocean/walk.js')
+   if(mode==='ocean'&&!walkButton.inert)explore(walkView,reduced)
+ }catch(err){
+   console.error(err)
+   walkView.close()
+   walkButton.textContent='Retry coast walk'
+ }
+}
