@@ -402,8 +402,11 @@ html:has(#projectDetail[open]){overflow:hidden}
 #entry[open]{display:flex;align-items:center;justify-content:center;flex-direction:column}
 #entry.leavingEntry{opacity:0}
 #entryCube{display:block;width:clamp(162px,27vmin,235px);height:auto;margin:-14% auto -8%}
-#audible{flex-direction:column;outline-offset:5px;border-radius:26px}
-#audible .enterLabel{display:flex;gap:15px;align-items:center;background:var(--gold);color:#141823;font-size:1.1rem;font-weight:600;padding:15px 27px;border-radius:50px;box-shadow:0 6px 28px #07132233}
+#audible{flex-direction:column;outline-offset:5px;border-radius:26px;max-width:calc(100% - 48px)}
+#audible .enterLabel{display:flex;gap:13px;align-items:center;justify-content:center;background:var(--gold);color:#141823;font-size:1.1rem;font-weight:600;max-width:100%;padding:15px 21px;border-radius:50px;box-shadow:0 6px 28px #07132233}
+#audible .enterLabel .wave{flex:none}
+#audible .entryCopy{white-space:nowrap;line-height:1.2}
+@media(max-width:330px){#audible .enterLabel{font-size:clamp(.8rem,4.8vw,1rem);padding-inline:12px;gap:9px}}
 #audible:hover .enterLabel{background:#ffeb8b}
 #audible .wave i{animation:wave 1.05s ease-in-out var(--delay,0s) infinite alternate}
 #silent{margin-top:8px;padding:0 18px;text-shadow:0 1px 6px #000;font-weight:500}
@@ -411,4 +414,4 @@ html:has(#projectDetail[open]){overflow:hidden}
 @media(max-height:420px){#entryCube{width:135px}}
 @media(prefers-reduced-motion:reduce){#entry{transition:none}#audible .wave i{animation:none}}
 #audible:focus-visible{outline:none}
-#audible:focus-visible .enterLabel{outline:2px solid #fff9;outline-offset:4px}
+#entry.keyboardFocus #audible:focus-visible .enterLabel{outline:2px solid #fff9;outline-offset:4px}

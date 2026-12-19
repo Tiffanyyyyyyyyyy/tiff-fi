@@ -37,6 +37,9 @@ export async function invite({sound,activate,start,reduced}){
       }
     }
   }
+  // Show a focus indicator for keyboard navigation, not automatic opening focus.
+  dialog.classList.remove('keyboardFocus')
+  dialog.addEventListener('keydown',()=>dialog.classList.add('keyboardFocus'),{once:true})
   dialog.showModal()
   paint(0)
   track('entry_shown')
