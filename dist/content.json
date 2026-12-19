@@ -1,0 +1,285 @@
+{
+  "identity": {
+    "brand": "Tiff.fi",
+    "name": "Tiffany Wong",
+    "line": "I build products.",
+    "proof": "Just for fun."
+  },
+  "planets": [
+    {
+      "id": "projects",
+      "name": "Projects",
+      "surface": "earth",
+      "state": "glowing",
+      "journey": "ocean"
+    },
+    {
+      "id": "cv",
+      "name": "CV",
+      "surface": "pearl",
+      "state": "glowing",
+      "journey": "cv"
+    },
+    {
+      "id": "luna",
+      "name": "Luna",
+      "surface": "basalt",
+      "state": "dormant",
+      "journey": null
+    },
+    {
+      "id": "io",
+      "name": "Io",
+      "surface": "umber",
+      "state": "dormant",
+      "journey": null
+    },
+    {
+      "id": "rhea",
+      "name": "Rhea",
+      "surface": "ice",
+      "state": "dormant",
+      "journey": null
+    }
+  ],
+  "journeys": {
+    "ocean": {
+      "path": "/projects",
+      "slots": [
+        {
+          "title": "Dubai 3D Maps",
+          "note": "Experiment",
+          "description": "Take a yacht or helicopter tour of Dubai’s landmarks. I took a few liberties with the geography, so leave the navigation to the pilot.",
+          "url": "https://dubai-3d-map-2-9gk4.vercel.app/"
+        },
+        {
+          "title": "A Journey Back to Marsa Al Arab",
+          "note": "Experiment",
+          "description": "I wanted to see if you could explore a memory. I rebuilt a stretch of the coast in a blocky, Minecraft-inspired style. The 3D scene still feels separate from the background, and that’s the part I’d revisit.",
+          "url": "https://marsa-journey-2.vercel.app/"
+        },
+        {
+          "title": "The Money Farm",
+          "note": "Prototype",
+          "description": "Kids can save coins to earn interest or invest in crops with different levels of risk. I also use this early prototype to test my UX audit tool. There are plenty of rough edges for it to find.",
+          "url": "https://money-garden-sage.vercel.app/"
+        },
+        {
+          "title": "UX Audit Tool",
+          "note": "In development",
+          "description": "Checking a product’s user flows by hand is slow. I’m building a crawler that tries out a website’s flows and flags places where people might get stuck.",
+          "url": null
+        }
+      ]
+    },
+    "cv": {
+      "path": "/cv",
+      "profile": {
+        "eyebrow": "Hong Kong → London → Dubai",
+        "name": "Tiffany Wong",
+        "tagline": "Builder, reader, asker of too many questions.",
+        "linkedin": "https://www.linkedin.com/in/tiffany-hy-wong/"
+      },
+      "timeline": [
+        {
+          "id": "side-projects",
+          "when": "2026–Now",
+          "title": "Side projects · AI org of agents",
+          "description": "One agent’s job is to disagree with me."
+        },
+        {
+          "id": "youth-product",
+          "when": "2022–2026",
+          "company": "Revolut",
+          "title": "Product Owner · Youth",
+          "description": "Helped scale Revolut Youth from 500k → 8M+ users across 45 markets. Graduated from New Bets, Revolut’s internal incubator.",
+          "caseId": "growth"
+        },
+        {
+          "id": "youth-ops",
+          "when": "2022",
+          "company": "Revolut",
+          "title": "Product Operations · Youth",
+          "description": "Led the strategic shift towards older kids.",
+          "caseId": "youth"
+        },
+        {
+          "id": "fincrime",
+          "when": "2020–2021",
+          "company": "Revolut",
+          "title": "Business Controls Officer · Fincrime Product",
+          "description": "Joined during COVID while benched as a consultant. Worked on financial crime risk incidents."
+        },
+        {
+          "id": "pwc",
+          "when": "2017–2020",
+          "title": "Risk Consultant · PwC UK → Deloitte UK",
+          "description": "Started an AI working group before LLMs. AI felt “decades away”. Failed to find product-market fit.",
+          "caseId": "ai"
+        },
+        {
+          "id": "startup",
+          "when": "After uni",
+          "title": "Co-founder · Graduate recruitment startup",
+          "description": "Built a prototype in VBA; it didn’t take off."
+        },
+        {
+          "id": "school",
+          "when": "Age 13–14",
+          "title": "Moved to the UK alone",
+          "description": "First international launch. Questionable operational readiness.",
+          "group": "Personal beginnings"
+        },
+        {
+          "id": "name",
+          "when": "Age 3",
+          "title": "First product decision",
+          "description": "Asked to be called Tiffany instead of Audrey. Mum said yes."
+        }
+      ],
+      "cases": [
+        {
+          "id": "youth",
+          "number": "01",
+          "context": "REVOLUT YOUTH · 2022–2026",
+          "title": "Building Revolut for teenagers",
+          "sections": [
+            {
+              "label": "OPPORTUNITY",
+              "text": "Led the strategic shift towards older kids."
+            },
+            {
+              "label": "WHAT I DID",
+              "text": "Drove a pivot in Youth strategy and launched independent Teen Accounts in 5 markets."
+            },
+            {
+              "label": "OUTCOME",
+              "text": "+3pp long-term retention from independent Teen Accounts."
+            }
+          ],
+          "detailTitle": "Building Revolut for teenagers",
+          "meta": "Product Owner · Youth | Product Operations · Youth",
+          "summary": "Launched independent teen accounts in 5 markets, delivering +3pp long-term retention. Owned ~77% of departmental gross profit.",
+          "metrics": [
+            {
+              "value": "~77%",
+              "label": "Departmental gross profit with <17% of departmental headcount"
+            },
+            {
+              "value": "+3pp",
+              "label": "Long-term retention from independent Teen Accounts launched in 5 markets"
+            }
+          ],
+          "notes": [
+            "Led the strategic shift towards older kids."
+          ],
+          "preview": "Launched independent teen accounts in 5 markets; ~77% of departmental gross profit and +3pp long-term retention."
+        },
+        {
+          "id": "growth",
+          "number": "02",
+          "context": "REVOLUT YOUTH · 2022–2026",
+          "title": "Growth through product design",
+          "detailTitle": "Growth through product design",
+          "meta": "Product Owner · Youth",
+          "sections": [
+            {
+              "label": "CHALLENGE",
+              "text": "Youth acquisition and Youth-to-Adult conversion."
+            },
+            {
+              "label": "WHAT I DID",
+              "text": "Unlocked privacy-first onboarding and redesigned personalised signup."
+            },
+            {
+              "label": "OUTCOME",
+              "text": "+59% top-of-funnel volume in 3 months; +19% relative Youth-to-Adult conversion in one year, including +11% from personalised signup."
+            }
+          ],
+          "summary": "Increased top-of-funnel volume by 59% and Youth-to-Adult conversion by 19% (relative), including an immediate +11% from personalised signup.",
+          "metrics": [
+            {
+              "value": "+59%",
+              "label": "Top-of-funnel volume in 3 months through privacy-first onboarding"
+            },
+            {
+              "value": "+19%",
+              "label": "Relative Youth-to-Adult conversion uplift in one year"
+            },
+            {
+              "value": "+11%",
+              "label": "Immediate relative uplift from a personalised signup redesign"
+            }
+          ],
+          "notes": [
+            "Unlocked privacy-first onboarding, increasing top-of-funnel volume by 59% in 3 months.",
+            "Increased Youth-to-Adult conversion by 19% (relative) in one year, including an immediate +11% from a personalised signup redesign that was then adopted across Revolut."
+          ],
+          "preview": "+59% top-of-funnel volume, +19% relative Youth-to-Adult conversion and +11% from personalised signup."
+        },
+        {
+          "id": "ai",
+          "number": "03",
+          "context": "RESPONSIBLE AI · PWC & DELOITTE",
+          "title": "AI governance, before LLMs",
+          "sections": [
+            {
+              "label": "PROBLEM",
+              "text": "Make AI safe and fair."
+            },
+            {
+              "label": "WHAT I DID",
+              "text": "Led Responsible AI working groups at PwC and Deloitte."
+            },
+            {
+              "label": "RESEARCH",
+              "text": "Co-authored a Wiley chapter on AI and business ethics in financial markets."
+            }
+          ],
+          "detailTitle": "AI governance, before LLMs",
+          "meta": "Risk Consultant · PwC UK and Deloitte UK",
+          "summary": "Started and led Responsible AI working groups before LLMs, piloting a framework to make AI safe and fair.",
+          "notes": [
+            "AI felt “decades away”. Failed to find product-market fit.",
+            "Co-authored “AI and Business Ethics in Financial Markets” with Daniel Liebau, published in The AI Book (Wiley, 2020)."
+          ],
+          "links": [
+            {
+              "label": "Read the chapter ↗",
+              "url": "https://doi.org/10.1002/9781119551966.ch50"
+            }
+          ],
+          "preview": "Led early Responsible AI working groups; co-authored a Wiley chapter on AI and business ethics."
+        }
+      ],
+      "credentials": [
+        {
+          "label": "Bayes Business School",
+          "text": "BSc Actuarial Science, First Class Honours"
+        },
+        {
+          "label": "CFA Institute",
+          "text": "CFA Charterholder"
+        },
+        {
+          "label": "IEEE",
+          "text": "Algorithmic Bias Considerations Working Group"
+        },
+        {
+          "id": "ai-book",
+          "label": "Wiley · The AI Book · 2020",
+          "text": "AI and Business Ethics in Financial Markets",
+          "url": "https://doi.org/10.1002/9781119551966.ch50",
+          "linkLabel": "Read the chapter ↗"
+        }
+      ]
+    }
+  },
+  "contact": {
+    "email": "hello@tiff.fi",
+    "linkedin": "https://www.linkedin.com/in/tiffany-hy-wong/",
+    "booking": "",
+    "review": null
+  },
+  "agents": []
+}

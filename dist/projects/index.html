@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en-GB"><head>
+  <base href="/">
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#07101c">
+  <title>Projects · Tiff.fi — Tiffany Wong</title>
+  <meta name="description" content="Projects by Tiffany Wong: small experiments and prototypes.">
+  <meta property="og:title" content="Projects · Tiff.fi — Tiffany Wong">
+  <meta property="og:description" content="Projects by Tiffany Wong: small experiments and prototypes.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://tiff.fi/projects">
+  <meta property="og:image" content="https://tiff.fi/assets/social-card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://tiff.fi/projects">
+  <link rel="icon" type="image/png" href="./assets/favicon.png">
+  <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
+  <link rel="preload" href="./lib/grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./assets/hand/day.webp" as="image" fetchpriority="high">
+  <link rel="stylesheet" href="./style.css">
+  <script>if(/^\/(projects|cv|hello)(\/|$)/.test(location.pathname)) document.documentElement.classList.add('loadingRoute')</script>
+  <script>if(/^\/(index\.html)?$/.test(location.pathname)&&!['at','orbit','tune'].some(k=>new URLSearchParams(location.search).has(k)))document.documentElement.classList.add('inviting')</script>
+</head>
+<body>
+<main>
+ <section id="stage" data-mode="intro" aria-label="The Reach">
+   <div class="plate" aria-hidden="true"></div>
+   <canvas aria-hidden="true" id="scene"></canvas>
+   <div class="scrim"></div>
+   <header>
+     <a class="wordmark" href="/" aria-label="Tiff.fi home"><img src="./assets/sun.svg" width="34" height="34" alt="">Tiff.fi</a>
+     <div class="tools">
+       <button class="sound" id="sound" aria-pressed="false" hidden title="Toggle sound">
+         <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span id="soundText">Sound off</span>
+       </button>
+       <button hidden id="tune" title="Tune the experience" aria-label="Tune the experience" aria-controls="settings" aria-expanded="false">
+       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h4m4 0h12M2 12h12m4 0h4M2 18h6m4 0h10"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg></button>
+       <button id="menuToggle" type="button" aria-label="Open navigation" aria-controls="siteMenu" aria-expanded="false" title="Menu">
+         <svg viewBox="0 0 24 24" aria-hidden="true"><path class="menuBars" d="M3.5 6h17M3.5 12h17M3.5 18h17"/><path class="menuCross" d="m5 5 14 14M19 5 5 19"/></svg>
+       </button>
+     </div>
+     <nav id="siteMenu" aria-label="Main navigation" hidden>
+       <a href="/cv" data-destination="cv">CV <span aria-hidden="true">↗</span></a>
+       <a href="/projects" data-destination="ocean">Projects <span aria-hidden="true">↗</span></a>
+       <a href="/hello" id="menuHello" data-destination="hello">Say hi <span aria-hidden="true">↗</span></a>
+       <a href="mailto:hello@tiff.fi" id="menuEmail">hello@tiff.fi</a>
+       <a href="https://www.linkedin.com/in/tiffany-hy-wong/" id="menuLinkedIn" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+       <button id="copyEmail" type="button" title="Copy email address"><span>hello@tiff.fi</span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="1"/><path d="M16 5V4H4v12h1"/></svg></button>
+       <span id="copyStatus" class="sr" role="status"></span>
+     </nav>
+   </header>
+   <div class="intro">
+    <h1 id="name">Tiffany Wong</h1>
+    <p id="identity">I build products.</p>
+    <p id="proof">Just for fun.</p>
+   </div>
+   <p class="sr">The CV and Projects planets link to their respective pages.</p>
+   <footer id="transport" hidden>
+     <div class="time">
+       <button id="play" aria-label="Pause" title="Pause">
+        <svg class="pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.8 4.5h3.3v15H6.8zM14 4.5h3.3v15H14z"/></svg>
+        <svg class="start" viewBox="0 0 24 24" aria-hidden="true"><path d="m7.4 4 12 8-12 8Z"/></svg>
+        <svg class="retry" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2.25 6.6M4 4.7V11h6"/></svg>
+       </button>
+       <input aria-label="Opening position" type="range" min="0" max="1000" value="0" step="1" id="timeline">
+       <span class="track">The Reach</span>
+     </div>
+     <button id="skip"><span>Skip intro</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5.5 5.5 10 6.5-10 6.5zM18.5 5.5v13"/></svg></button>
+   </footer>
+   <section id="orbits" aria-label="Choose a planet" hidden></section>
+   <nav id="destinations" aria-label="Explore" hidden>
+     <button id="replayOrbit" aria-label="Replay opening" title="Replay opening"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2.25 6.6M4 4.7V11h6"/></svg></button>
+     <a href="/hello" id="hello">Say hi <span aria-hidden="true">↗</span></a>
+   </nav>
+   <button id="land" hidden>Skip flight <span aria-hidden="true">→</span></button>
+   <div class="sr" id="announce" role="status"></div>
+   <section id="coast" aria-label="Projects" hidden>
+     <div id="coastTitle" hidden>
+        <h2>Projects</h2>
+     </div>
+     <button id="dive" class="scrollArrow" aria-label="Scroll to gallery" title="Scroll to gallery" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></button>
+     <section id="gallery" aria-labelledby="galleryTitle" hidden>
+        <h2 id="galleryTitle" tabindex="-1">Projects</h2>
+        <ol id="slots"></ol>
+     </section>
+     <button id="depthLink" class="scrollArrow upArrow" aria-label="Back to top" title="Back to top" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V4m-7 7 7-7 7 7"/></svg></button>
+   </section>
+   <section id="cvPage" aria-label="Curriculum vitae" hidden>
+     <div class="cvText">
+       <p>Hong Kong → London → Dubai</p>
+       <h2>Tiffany Wong</h2>
+       <p>Builder, reader, asker of too many questions.</p>
+       <h3 id="cvHeading" tabindex="-1">Curriculum vitae</h3>
+       <p>Explore my career timeline and selected work.</p>
+     </div>
+     <div id="cvEntries" hidden>
+       <div id="cvSemantic" class="cvText"></div>
+       <div id="cvLinks" role="group" aria-label="Profile links"></div>
+       <div id="cvRoles" role="group" aria-label="Linked career timeline entries"></div>
+       <div id="cvExhibits" role="group" aria-label="Selected work"></div>
+     </div>
+     <a id="cvProfileLink" target="_blank" rel="noopener noreferrer" href="https://www.linkedin.com/in/tiffany-hy-wong/" aria-label="LinkedIn profile"><span class="sr">LinkedIn profile</span></a>
+     <button id="cvTimeline" class="scrollArrow" aria-label="Scroll to timeline" title="Scroll to timeline"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></button>
+     <button id="cvCube" aria-label="Continue to the receiving hand" title="Continue"><span>Continue</span></button>
+     <button id="cvBack" class="scrollArrow upArrow" aria-label="Back to top" title="Back to top" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V4m-7 7 7-7 7 7"/></svg></button>
+   </section>
+   <section id="contact" hidden>
+     <h2 id="contactTitle" tabindex="-1"><a id="contactHello" href="/hello">Say hi.</a></h2>
+     <div id="addresses"></div>
+     <div id="review"></div>
+   </section>
+   <div id="bottomFade" aria-hidden="true" hidden></div>
+   <a href="/?orbit" id="return" hidden><span aria-hidden="true">←</span> Back to orbit</a>
+   <aside id="settings" aria-label="Tune the experience" hidden>
+     <div class="panelHead"><h2>The Reach</h2><button id="close" aria-label="Close controls"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button></div>
+     <div class="motion"><label for="motion">Reduced motion</label><input type="checkbox" id="motion"></div>
+     <div id="sliders"></div>
+     <div class="panelFoot"><button id="reset">Reset</button><button id="again">Replay</button></div>
+   </aside>
+ </section>
+ <div id="zones" aria-hidden="true" hidden></div>
+</main>
+<dialog id="cvDetail" aria-labelledby="cvDetailTitle">
+  <div id="cvDetailContent">
+   <div class="cvDetailTop"><span id="cvDetailContext"></span><button id="cvDetailClose" type="button" aria-label="Close case study">Close <span aria-hidden="true">×</span></button></div>
+   <h2 id="cvDetailTitle"></h2>
+   <p id="cvDetailMeta"></p>
+   <div id="cvDetailBody"></div>
+   <nav class="cvDetailNav" aria-label="Browse case studies">
+    <button id="cvPrev" type="button">← Previous</button>
+    <button id="cvNext" type="button">Next →</button>
+   </nav>
+  </div>
+</dialog>
+<dialog id="entry" aria-label="Choose your opening sound">
+ <button id="audible" type="button" autofocus>
+   <canvas id="entryCube" width="480" height="480" aria-hidden="true"></canvas>
+   <span class="enterLabel"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="entryCopy">Experience with sound</span></span>
+ </button>
+ <button type="button" id="silent" aria-description="Enter silently">Nah, I’m no fun</button>
+</dialog>
+<script type="module" src="./js/main.js"></script></body></html>
