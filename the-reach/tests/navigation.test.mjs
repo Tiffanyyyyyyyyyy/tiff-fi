@@ -18,7 +18,7 @@ test('site-wide navigation and direct email links appear in every route',()=>{
    assert.match(menu,/href="\/projects"[^>]*>Projects/)
    assert.match(menu,/href="\/hello"[^>]*>Say hi/)
    assert.match(route,/href="\/hello" id="hello"/)
-   assert.match(route,/id="contactHello" href="mailto:hello@tiff\.fi"/)
+   assert.match(route,/id="contactHello" href="\/hello"/)
    assert.match(menu,/id="copyEmail"/)
    assert.match(route,/id="tune"/)
  }

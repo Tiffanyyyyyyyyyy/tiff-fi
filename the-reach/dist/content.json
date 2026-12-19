@@ -48,26 +48,26 @@
       "slots": [
         {
           "title": "Dubai 3D Maps",
-          "note": "Fable 5 experiment",
+          "note": "Experiment",
           "description": "Take a yacht or helicopter tour of Dubai’s landmarks. I took a few liberties with the geography, so leave the navigation to the pilot.",
           "url": "https://dubai-3d-map-2-9gk4.vercel.app/"
         },
         {
           "title": "A Journey Back to Marsa Al Arab",
-          "note": "Fable 5 adaptation",
+          "note": "Experiment",
           "description": "I wanted to see if you could explore a memory. I rebuilt a stretch of the coast in a blocky, Minecraft-inspired style. The 3D scene still feels separate from the background, and that’s the part I’d revisit.",
           "url": "https://marsa-journey-2.vercel.app/"
         },
         {
           "title": "The Money Farm",
-          "note": "Financial education prototype",
+          "note": "Prototype",
           "description": "Kids can save coins to earn interest or invest in crops with different levels of risk. I also use this early prototype to test my UX audit tool. There are plenty of rough edges for it to find.",
           "url": "https://money-garden-sage.vercel.app/"
         },
         {
           "title": "UX Audit Tool",
           "note": "In development",
-          "description": "If verification slows us down, what can we automate? I’m building a crawler that tries out a website’s user flows and flags places where people might get stuck.",
+          "description": "Checking a product’s user flows by hand is slow. I’m building a crawler that tries out a website’s flows and flags places where people might get stuck.",
           "url": null
         }
       ]
@@ -89,10 +89,10 @@
         },
         {
           "id": "youth-product",
-          "when": "2023–Now",
+          "when": "2022–2026",
           "company": "Revolut",
           "title": "Product Owner · Youth",
-          "description": "Helped scale Revolut Youth from 500k → 8M+ users across 45 markets. Graduated from New Bets, Revolut's internal incubator.",
+          "description": "Helped scale Revolut Youth from 500k → 8M+ users across 45 markets. Graduated from New Bets, Revolut’s internal incubator.",
           "caseId": "growth"
         },
         {
@@ -107,13 +107,14 @@
           "id": "fincrime",
           "when": "2020–2021",
           "company": "Revolut",
-          "title": "Business Controls Officer · Fincrime Product"
+          "title": "Business Controls Officer · Fincrime Product",
+          "description": "Joined during COVID while benched as a consultant. Worked on financial crime risk incidents."
         },
         {
           "id": "pwc",
           "when": "2017–2020",
           "title": "Risk Consultant · PwC UK → Deloitte UK",
-          "description": "Started an AI working group before LLMs. AI felt “decades away”; ChatGPT launched two years later. Our framework failed to find product-market fit.",
+          "description": "Started an AI working group before LLMs. AI felt “decades away”. Failed to find product-market fit.",
           "caseId": "ai"
         },
         {
@@ -126,13 +127,14 @@
           "id": "school",
           "when": "Age 13–14",
           "title": "Moved to the UK alone",
+          "description": "First international launch. Questionable operational readiness.",
           "group": "Personal beginnings"
         },
         {
           "id": "name",
           "when": "Age 3",
           "title": "First product decision",
-          "description": "Asked to be called Tiffany instead of Audrey. Mom said yes."
+          "description": "Asked to be called Tiffany instead of Audrey. Mum said yes."
         }
       ],
       "cases": [
@@ -152,12 +154,12 @@
             },
             {
               "label": "OUTCOME",
-              "text": "+3pp long-term retention from independent Teen Accounts. Graduated from New Bets, Revolut's internal incubator."
+              "text": "+3pp long-term retention from independent Teen Accounts."
             }
           ],
           "detailTitle": "Building Revolut for teenagers",
           "meta": "Product Owner · Youth | Product Operations · Youth",
-          "summary": "Led the strategic shift towards older kids. Helped scale Revolut Youth from 500k to 8M+ users across 45 markets.",
+          "summary": "Launched independent teen accounts in 5 markets, delivering +3pp long-term retention. Owned ~77% of departmental gross profit.",
           "metrics": [
             {
               "value": "~77%",
@@ -169,14 +171,14 @@
             }
           ],
           "notes": [
-            "Launched independent teen accounts in 5 markets. Graduated from New Bets, Revolut's internal incubator."
+            "Led the strategic shift towards older kids."
           ],
-          "preview": "Launched independent teen accounts in 5 markets. Graduated from New Bets, Revolut's internal incubator."
+          "preview": "Launched independent teen accounts in 5 markets; ~77% of departmental gross profit and +3pp long-term retention."
         },
         {
           "id": "growth",
           "number": "02",
-          "context": "REVOLUT YOUTH · 2023–NOW",
+          "context": "REVOLUT YOUTH · 2022–2026",
           "title": "Growth through product design",
           "detailTitle": "Growth through product design",
           "meta": "Product Owner · Youth",
@@ -191,10 +193,10 @@
             },
             {
               "label": "OUTCOME",
-              "text": "+59% top-of-funnel volume in 3 months; +19% relative conversion in one year."
+              "text": "+59% top-of-funnel volume in 3 months; +19% relative Youth-to-Adult conversion in one year, including +11% from personalised signup."
             }
           ],
-          "summary": "Led the Youth & Teen Lifecycle squad across acquisition, engagement and graduation. Helped scale Revolut Youth from 500k → 8M+ users across 45 markets. Graduated from New Bets, Revolut's internal incubator.",
+          "summary": "Increased top-of-funnel volume by 59% and Youth-to-Adult conversion by 19% (relative), including an immediate +11% from personalised signup.",
           "metrics": [
             {
               "value": "+59%",
@@ -211,9 +213,9 @@
           ],
           "notes": [
             "Unlocked privacy-first onboarding, increasing top-of-funnel volume by 59% in 3 months.",
-            "Increased Youth-to-Adult conversion by 19% relative uplift in one year, including an immediate +11% relative uplift from a personalised signup redesign, subsequently adopted across Revolut."
+            "Increased Youth-to-Adult conversion by 19% (relative) in one year, including an immediate +11% from a personalised signup redesign that was then adopted across Revolut."
           ],
-          "preview": "Privacy-first onboarding and personalised signup: +59% top-of-funnel volume and +19% relative Youth-to-Adult conversion."
+          "preview": "+59% top-of-funnel volume, +19% relative Youth-to-Adult conversion and +11% from personalised signup."
         },
         {
           "id": "ai",
@@ -236,9 +238,9 @@
           ],
           "detailTitle": "AI governance, before LLMs",
           "meta": "Risk Consultant · PwC UK and Deloitte UK",
-          "summary": "Initiated and led Responsible AI working groups before LLMs, piloting a framework to make AI safe and fair.",
+          "summary": "Started and led Responsible AI working groups before LLMs, piloting a framework to make AI safe and fair.",
           "notes": [
-            "AI felt “decades away”; ChatGPT launched two years later. The framework failed to find product-market fit.",
+            "AI felt “decades away”. Failed to find product-market fit.",
             "Co-authored “AI and Business Ethics in Financial Markets” with Daniel Liebau, published in The AI Book (Wiley, 2020)."
           ],
           "links": [

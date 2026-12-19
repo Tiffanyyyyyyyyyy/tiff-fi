@@ -1,11 +1,19 @@
 <!doctype html>
-<html lang="en"><head>
+<html lang="en-GB"><head>
   <base href="/">
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#07101c">
-  <title>Tiff.fi — Tiffany Wong</title>
-  <meta name="description" content="Tiffany Wong. I build products. The Reach is an interactive journey through space to a lighthouse coast and rose dunes.">
-  <link rel="icon" href="./assets/sun.svg">
+  <title>Say hi · Tiff.fi — Tiffany Wong</title>
+  <meta name="description" content="Say hi to Tiffany Wong.">
+  <meta property="og:title" content="Say hi · Tiff.fi — Tiffany Wong">
+  <meta property="og:description" content="Say hi to Tiffany Wong.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://tiff.fi/hello">
+  <meta property="og:image" content="https://tiff.fi/assets/social-card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://tiff.fi/hello">
+  <link rel="icon" type="image/png" href="./assets/favicon.png">
+  <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
   <link rel="preload" href="./lib/grotesk.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./assets/hand/day.webp" as="image" fetchpriority="high">
   <link rel="stylesheet" href="./style.css">
@@ -45,7 +53,7 @@
     <p id="identity">I build products.</p>
     <p id="proof">Just for fun.</p>
    </div>
-   <p class="sr">Sunlight falls between the fingers of an outstretched hand. The hand breaks into pixels and flies through a star field. The growing sun reveals five planets. Choose Projects to descend to a hidden ocean gallery or CV to visit the pink planet. The lighthouse beam falls into an open palm at the seabed. On the CV planet, the page gathers into a hand above rose dunes.</p>
+   <p class="sr">The CV and Projects planets link to their respective pages.</p>
    <footer id="transport" hidden>
      <div class="time">
        <button id="play" aria-label="Pause" title="Pause">
@@ -96,7 +104,7 @@
      <button id="cvBack" class="scrollArrow upArrow" aria-label="Back to top" title="Back to top" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V4m-7 7 7-7 7 7"/></svg></button>
    </section>
    <section id="contact" hidden>
-     <h2 id="contactTitle" tabindex="-1"><a id="contactHello" href="mailto:hello@tiff.fi">Say hi.</a></h2>
+     <h2 id="contactTitle" tabindex="-1"><a id="contactHello" href="/hello">Say hi.</a></h2>
      <div id="addresses"></div>
      <div id="review"></div>
    </section>
@@ -128,6 +136,6 @@
    <canvas id="entryCube" width="480" height="480" aria-hidden="true"></canvas>
    <span class="enterLabel"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="entryCopy">Experience with sound</span></span>
  </button>
- <button type="button" id="silent" aria-description="Enter silently">Nah, I'm no fun</button>
+ <button type="button" id="silent" aria-description="Enter silently">Nah, I’m no fun</button>
 </dialog>
 <script type="module" src="./js/main.js"></script></body></html>

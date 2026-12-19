@@ -8,7 +8,4 @@ for (const [source,name] of Object.entries({
   '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2':'plex.woff2',
   '@fontsource/ibm-plex-mono/LICENSE':'plex-OFL.txt'
 })) copyFileSync('node_modules/'+source,'dist/lib/'+name)
-for (const route of ['projects','hello','cv']) {
- mkdirSync('dist/'+route,{recursive:true})
- copyFileSync('dist/index.html','dist/'+route+'/index.html')
-}
+await import('./tools/route-pages.mjs')

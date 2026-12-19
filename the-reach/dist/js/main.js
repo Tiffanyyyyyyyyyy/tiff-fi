@@ -1,4 +1,5 @@
 import {invite,track} from './entry.js'
+import {updateMetadata} from './metadata.js'
 import {span,galleryStop,materialAt,cues,placement,tiltAge} from './journeys/ocean/cues.js'
 import {advance} from './scroll.js'
 import {Director} from './director.js'
@@ -104,7 +105,7 @@ function change(next,duration=0){
  placeZones()
  const name={cv:'CV',ocean:'Projects',hello:'Say hi'}[next]
  stage.setAttribute('aria-label',name||(next==='orbit'?'Orbit':'The Reach'))
- document.title=(name?name+' · ':'')+'Tiff.fi — Tiffany Wong'
+ updateMetadata({cv:'/cv',ocean:'/projects',hello:'/hello'}[next]||'/')
  if(name)$('announce').textContent=name
  placeButtons();refresh()
 }
@@ -212,7 +213,7 @@ function bindContent(data){
 
  })
  if(contact.email){
-   for(const id of ['menuEmail','contactHello'])$(id).href='mailto:'+contact.email
+   $('menuEmail').href='mailto:'+contact.email
    $('menuEmail').textContent=contact.email
    $('copyEmail').querySelector('span').textContent=contact.email
    anchor($('addresses'),contact.email,'mailto:'+contact.email)
@@ -243,6 +244,7 @@ function bindContent(data){
    const item=document.createElement('li'),button=document.createElement('button')
    button.setAttribute('aria-haspopup','dialog')
    button.textContent=project.title
+   if(!project.url)button.classList.add('noProjectLink')
    button.onclick=()=>{
      dialog.querySelector('small').textContent='0'+(i+1)+' / '+project.note
      $('projectTitle').textContent=project.title
@@ -619,7 +621,7 @@ function setMenu(open,restoreFocus=false){
  if(restoreFocus)$('menuToggle').focus({preventScroll:true})
 }
 $('menuToggle').onclick=()=>setMenu($('siteMenu').hidden)
-for(const link of [...$('siteMenu').querySelectorAll('[data-destination]'),$('hello')]){
+for(const link of [...$('siteMenu').querySelectorAll('[data-destination]'),$('hello'),$('contactHello')]){
  link.onclick=e=>{
    if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||!ready)return
    e.preventDefault()

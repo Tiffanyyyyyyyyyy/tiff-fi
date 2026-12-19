@@ -61,11 +61,36 @@ export function cvDocument(frame,data){
    return {h:height,w:ww}
  }
  const y=topBand+Math.max(12,h*.012)
- const timelineW=mobile?width:Math.round((width-gap)*.427),caseX=mobile?margin:margin+timelineW+gap,caseW=mobile?width:width-timelineW-gap
- const sectionY=y
+ const timelineW=width,caseX=margin,caseW=mobile?width:(width-2*gap)/3
+ const cy=y
+ let sy=cy+txt('Selected work',caseX,cy,heading,caseW,{weight:700,leading:1.1})+12
+ const cardTop=sy
+ let maxBottom=sy
+ for(const [index,e] of data.cases.entries()){
+   if(!mobile)sy=cardTop
+   const caseX=mobile?margin:margin+index*(caseW+gap)
+   const pad=mobile?18:24,x=caseX+pad,cw=caseW-pad*2
+   const ctx=e.number+' · '+e.context
+   const titleSize=clamp(w*.0235,24,34)
+   const ctxH=lines(ctx,cw,small,400,'Plex',.04).length*small*1.38
+   const titleH=lines(e.title,cw,titleSize,700,'Grotesk',-.045).length*titleSize*1.12
+   const previewSize=fs
+   const previewH=lines(e.preview,cw,previewSize,400).length*previewSize*1.42
+   const cardH=pad*2+ctxH+12+titleH+15+previewH+20+fs*1.38
+   box(caseX,sy,caseW,cardH,index===0?white:paper,index===0?'#b94136':'#d9b7b6')
+   let yy=sy+pad
+   yy+=txt(ctx,x,yy,small,cw,{font:'Plex',color:accent,track:.04})+12
+   yy+=txt(e.title,x,yy,titleSize,cw,{weight:700,track:-.045,leading:1.12})+15
+   yy+=txt(e.preview,x,yy,previewSize,cw,{leading:1.42})
+   arrowLink('Read the case →',x,yy+17,fs*.92,cw)
+   tiles.push({x:caseX,y:sy,w:caseW,h:cardH,id:e.id,caseId:e.id})
+   sy+=cardH+16
+   maxBottom=Math.max(maxBottom,sy)
+ }
+ const sectionY=maxBottom+28
  const timelineY=sectionY+txt('Timeline',margin,sectionY,heading,timelineW,{weight:700,leading:1.1})+9
  let ty=timelineY
- const dateW=mobile?Math.min(77,timelineW*.24):Math.min(130,timelineW*.235),itemPad=mobile?10:12
+ const dateW=mobile?Math.min(77,timelineW*.24):Math.min(180,timelineW*.235),itemPad=mobile?10:12
  for(const [i,e] of data.timeline.entries()){
    if(e.group){ty+=18;ty+=txt(e.group,margin,ty,heading*.73,timelineW,{weight:600})+9}
    const sx=margin+itemPad,bx=margin+dateW+itemPad,bw=timelineW-dateW-itemPad*2
@@ -101,26 +126,6 @@ export function cvDocument(frame,data){
      ty+=r.h+7
    }
    ty+=12
- }
- const cy=mobile?ty+28:sectionY
- let sy=cy+txt('Selected work',caseX,cy,heading,caseW,{weight:700,leading:1.1})+12
- for(const [index,e] of data.cases.entries()){
-   const pad=mobile?18:24,x=caseX+pad,cw=caseW-pad*2
-   const ctx=e.number+' · '+e.context
-   const titleSize=clamp(w*.0235,24,34)
-   const ctxH=lines(ctx,cw,small,400,'Plex',.04).length*small*1.38
-   const titleH=lines(e.title,cw,titleSize,700,'Grotesk',-.045).length*titleSize*1.12
-   const previewSize=fs
-   const previewH=lines(e.preview,cw,previewSize,400).length*previewSize*1.42
-   const cardH=pad*2+ctxH+12+titleH+15+previewH+20+fs*1.38
-   box(caseX,sy,caseW,cardH,index===0?white:paper,index===0?'#b94136':'#d9b7b6')
-   let yy=sy+pad
-   yy+=txt(ctx,x,yy,small,cw,{font:'Plex',color:accent,track:.04})+12
-   yy+=txt(e.title,x,yy,titleSize,cw,{weight:700,track:-.045,leading:1.12})+15
-   yy+=txt(e.preview,x,yy,previewSize,cw,{leading:1.42})
-   arrowLink('Read the case →',x,yy+17,fs*.92,cw)
-   tiles.push({x:caseX,y:sy,w:caseW,h:cardH,id:e.id,caseId:e.id})
-   sy+=cardH+16
  }
  const height=Math.max(h,Math.ceil(Math.max(ty,sy)+bottomBand+20))
  // Keep the text at display resolution without a phone-sized document

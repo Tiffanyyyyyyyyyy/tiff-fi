@@ -22,12 +22,13 @@ test('approved intro, eight concise timeline entries, no cover stats and three l
  const ai=cv.timeline.find(e=>e.caseId==='ai')
  assert.equal(ai.when,'2017–2020')
  assert.match(ai.title,/PwC UK → Deloitte UK/)
- assert.match(ai.description,/decades away.*ChatGPT launched two years later.*failed to find product-market fit/)
+ assert.equal(ai.description,'Started an AI working group before LLMs. AI felt “decades away”. Failed to find product-market fit.')
  assert.equal(cv.timeline.filter(e=>e.caseId==='ai').length,1)
  assert.equal(cv.timeline.at(-2).title,'Moved to the UK alone')
+ assert.equal(cv.timeline.at(-2).description,'First international launch. Questionable operational readiness.')
  assert.equal(cv.timeline.at(-1).when,'Age 3')
  assert.equal(cv.timeline.at(-1).title,'First product decision')
- assert.equal(cv.timeline.at(-1).description,'Asked to be called Tiffany instead of Audrey. Mom said yes.')
+ assert.equal(cv.timeline.at(-1).description,'Asked to be called Tiffany instead of Audrey. Mum said yes.')
  assert.equal(cv.profile.linkedin,'https://www.linkedin.com/in/tiffany-hy-wong/')
  assert.ok(cv.timeline.every(e=>!e.caseId||cv.cases.some(c=>c.id===e.caseId)))
  assert.doesNotMatch(JSON.stringify(cv),/\[ONE|\[DEGREE|\[X\]|7\.5M|placeholder|Download PDF/)
@@ -40,14 +41,17 @@ test('approved intro, eight concise timeline entries, no cover stats and three l
 test('latest CV wording is reflected in both cards and detail dialogs without repeated notes',()=>{
  const timeline=Object.fromEntries(cv.timeline.map(e=>[e.id,e]))
  const cases=Object.fromEntries(cv.cases.map(e=>[e.id,e]))
- const newBets="Graduated from New Bets, Revolut's internal incubator."
+ const newBets="Graduated from New Bets, Revolut’s internal incubator."
  assert.equal(timeline['side-projects'].when,'2026–Now')
  assert.equal(timeline['youth-ops'].description,'Led the strategic shift towards older kids.')
  assert.ok(timeline['youth-product'].description.endsWith(newBets))
- assert.equal(cases.youth.preview,'Launched independent teen accounts in 5 markets. '+newBets)
- assert.ok(cases.youth.notes.some(n=>n.includes(newBets)))
- assert.ok(cases.growth.summary.endsWith(newBets))
- assert.ok(cases.youth.summary.includes(timeline['youth-ops'].description))
+ assert.equal(timeline['youth-product'].when,'2022–2026')
+ assert.equal(cases.growth.context,'REVOLUT YOUTH · 2022–2026')
+ assert.equal(JSON.stringify(cv).split(newBets).length-1,1)
+ assert.equal(JSON.stringify(cv).split('500k → 8M+').length-1,1)
+ assert.ok(cases.youth.summary.includes('~77%'))
+ assert.ok(cases.growth.summary.includes('+11%'))
+ assert.ok(cases.youth.notes.includes(timeline['youth-ops'].description))
  for(const c of cv.cases){
    const paras=[c.summary,...(c.notes||[])]
    assert.equal(new Set(paras).size,paras.length)
@@ -78,6 +82,7 @@ test('long paper layout and hit regions fit desktop, tablet and mobile',()=>{
      const pages=paper({w,h},cv)
      assert.equal(pages.roles.length,3);assert.equal(pages.tiles.length,3);assert.equal(pages.links.length,1)
      assert.ok(pages.overflow>=0)
+     assert.ok(Math.max(...pages.tiles.map(r=>r.y+r.h))<Math.min(...pages.roles.map(r=>r.y)))
      const regions=[...pages.roles,...pages.tiles,...pages.links]
      for(const [i,r] of regions.entries()){
        assert.ok(r.x>=0&&r.y>=0&&r.w>0&&r.h>0&&r.x+r.w<=w+.01&&r.y+r.h<=pages.height+.01,JSON.stringify({w,h,r}))

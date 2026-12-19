@@ -188,9 +188,17 @@ test('the seabed reveal includes a neon hold and resolves fully into skin',()=>{
    assert.ok(width+left>=w-.001&&height+top>=h-.001)
  }
 })
-test('all deep links serve the shared scene and controls',()=>{
+test('all deep links serve the shared scene and route-specific metadata',()=>{
  const root=readFileSync('dist/index.html','utf8')
- for(const route of ['projects','cv','hello'])assert.equal(readFileSync('dist/'+route+'/index.html','utf8'),root)
+ for(const route of ['projects','cv','hello']){
+   const html=readFileSync('dist/'+route+'/index.html','utf8')
+   assert.equal(html.split('</head>')[1],root.split('</head>')[1])
+   assert.match(html,new RegExp('rel="canonical" href="https://tiff.fi/'+route+'"'))
+   assert.match(html,new RegExp('property="og:url" content="https://tiff.fi/'+route+'"'))
+   assert.notEqual(html.match(/<meta name="description"[^>]*>/)[0],root.match(/<meta name="description"[^>]*>/)[0])
+   for(const name of ['og:title','og:description','og:type','og:image'])assert.ok(html.includes('property="'+name+'"'))
+   assert.match(html,/name="twitter:card" content="summary_large_image"/)
+ }
 })
 
 import {arrivalPose,coverOrbit,pageCube,readingPose,fallPose} from '../dist/js/journeys/cv/cube-journey.js'

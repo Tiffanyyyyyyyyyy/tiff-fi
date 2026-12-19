@@ -338,8 +338,9 @@ header{pointer-events:none}header a,header button{pointer-events:auto}
 #slots li{width:21vw;white-space:normal;transform:translate(-50%,0);font-size:clamp(15px,min(1.65vw,3vh),36px)}
 #slots button{pointer-events:auto;font:inherit;letter-spacing:-.035em;line-height:1.13;text-align:inherit;min-height:44px;color:white;text-wrap:balance;text-shadow:0 2px 9px #001324}
 #slots button::after,#projectDetail a::after{content:'';display:inline-block;width:.68em;height:.68em;margin-left:.38em;flex:none;background:currentColor;clip-path:polygon(0 88%,71% 17%,18% 17%,18% 0,100% 0,100% 82%,83% 82%,83% 29%,12% 100%)}
-#slots button::after{color:#ffd277}
-#slots button:is(:hover,:focus-visible){color:#ffd277}
+#slots button::after{color:var(--gold)}
+#slots button.noProjectLink::after{display:none}
+#slots button:is(:hover,:focus-visible){color:var(--gold)}
 @media(max-aspect-ratio:11/10){#slots li{width:43vw;text-align:left;transform:translateY(-50%);font-size:clamp(15px,4.7vw,28px)}}
 html:has(#projectDetail[open]){overflow:hidden}
 #projectDetail{background:#061e2a;color:#f3fcff;border:1px solid #92dfe955;border-radius:18px;margin:auto;width:min(90vw,480px);padding:clamp(24px,4vw,42px);max-height:86svh;overflow:auto;pointer-events:auto}
@@ -348,7 +349,7 @@ html:has(#projectDetail[open]){overflow:hidden}
 #projectDetail small{display:block;color:#99dfdf;font:13px Plex,monospace;padding-right:26px}
 #projectDetail h2{font-size:clamp(30px,5vw,44px);line-height:1.01;letter-spacing:-.05em;margin:24px 0 16px}
 #projectDetail p{font-size:17px;color:#d3e4eb;line-height:1.48;margin:0}
-#projectDetail a:not([hidden]){display:inline-block;margin-top:24px;padding:13px 19px;background:#ffda86;color:#04202b;border-radius:24px;font-size:16px}
+#projectDetail a:not([hidden]){display:inline-block;margin-top:24px;padding:13px 19px;background:var(--gold);color:#04202b;border-radius:24px;font-size:16px}
 /* The same button covers both the floating miniature and its caption. */
 #slots button::before{content:'';position:absolute;width:var(--art-size);height:var(--art-size);left:calc(50% + var(--art-x));top:var(--art-y);transform:translate(-50%,-50%);border-radius:12%;pointer-events:auto}
 #slots button:is(:hover,:focus-visible)::before{box-shadow:0 0 40px #75ffee21;background:radial-gradient(#9bfff91c,transparent 70%)}
@@ -407,7 +408,7 @@ html:has(#projectDetail[open]){overflow:hidden}
 #audible .enterLabel .wave{flex:none}
 #audible .entryCopy{white-space:nowrap;line-height:1.2}
 @media(max-width:330px){#audible .enterLabel{font-size:clamp(.8rem,4.8vw,1rem);padding-inline:12px;gap:9px}}
-#audible:hover .enterLabel{background:#ffeb8b}
+#audible:hover .enterLabel{background:var(--gold);filter:brightness(1.06)}
 #audible .wave i{animation:wave 1.05s ease-in-out var(--delay,0s) infinite alternate}
 #silent{margin-top:8px;padding:0 18px;text-shadow:0 1px 6px #000;font-weight:500}
 #silent:hover{text-decoration:underline}
