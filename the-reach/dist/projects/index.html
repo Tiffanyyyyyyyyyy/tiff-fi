@@ -10,6 +10,7 @@
   <link rel="preload" href="./assets/hand/day.webp" as="image" fetchpriority="high">
   <link rel="stylesheet" href="./style.css">
   <script>if(/^\/(projects|cv|hello)(\/|$)/.test(location.pathname)) document.documentElement.classList.add('loadingRoute')</script>
+  <script>if(/^\/(index\.html)?$/.test(location.pathname)&&!['at','orbit','tune'].some(k=>new URLSearchParams(location.search).has(k)))document.documentElement.classList.add('inviting')</script>
 </head>
 <body>
 <main>
@@ -121,5 +122,12 @@
     <button id="cvNext" type="button">Next →</button>
    </nav>
   </div>
+</dialog>
+<dialog id="entry" aria-label="Choose your opening sound">
+ <button id="audible" type="button" autofocus>
+   <canvas id="entryCube" width="480" height="480" aria-hidden="true"></canvas>
+   <span class="enterLabel"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>Enter with sound</span>
+ </button>
+ <button type="button" id="silent">Enter silently</button>
 </dialog>
 <script type="module" src="./js/main.js"></script></body></html>

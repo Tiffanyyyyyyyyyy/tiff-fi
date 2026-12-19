@@ -1,3 +1,4 @@
+import {invite,track} from './entry.js'
 import {span,galleryStop,materialAt,cues,placement,tiltAge} from './journeys/ocean/cues.js'
 import {advance} from './scroll.js'
 import {Director} from './director.js'
@@ -61,7 +62,8 @@ function change(next,duration=0){
  crossfade(duration)
  focusAfterJump=null
  descent.level=descent.age=0
- stage.classList.remove('leaving','onCoast','paper')
+ stage.classList.remove('leaving','onCoast')
+ stage.classList.toggle('paper',next==='cv'&&!duration)
  document.querySelector('.wordmark').style.opacity=''
  $('tune').style.opacity=''
  $('tune').inert=false
@@ -433,7 +435,7 @@ function drawIntro(dt){
    if(!reduced)clock+=dt
  }
  scene.draw(progress,clock,reduced);labels()
- if(playing&&progress>=1)enterOrbit()
+ if(playing&&progress>=1){track('intro_completed');enterOrbit()}
 }
 function tick(timestamp){
  frameRequest=0
@@ -496,7 +498,13 @@ function tick(timestamp){
         $('tune').style.opacity=mark.style.opacity
       }
     }
-    if((skipFlight||trip>=1)&&journey&&!routePending){landing();schedule();return}
+    if((skipFlight||trip>=1)&&journey&&!routePending){
+      const resolvedCv=!skipFlight&&journey.id==='cv'
+      landing()
+      // Commit the cover, cube and controls in the same paint as the route.
+      if(resolvedCv){drawCv(0);last=timestamp}
+      else {schedule();return}
+    }
     break
   }
   case 'hello': {
@@ -558,6 +566,7 @@ $('timeline').addEventListener('input',e=>{
 sound.onState=soundLabel
 function soundLabel(){
  const active=sound.on&&sound.ac?.state==='running'
+ if(active&&$('sound').getAttribute('aria-pressed')!=='true')track('sound_activated')
  $('sound').setAttribute('aria-pressed',String(active))
  $('soundText').textContent=active?'Sound on':'Sound off'
 }
@@ -572,7 +581,7 @@ $('sound').onclick=()=>{
  else activateSound()
 }
 function onGesture(e){
- if(!e.isTrusted||muted||e.target.closest?.('#sound'))return
+ if(document.documentElement.classList.contains('inviting')||!e.isTrusted||muted||e.target.closest?.('#sound'))return
  if(!sound.on||sound.ac?.state!=='running')activateSound()
 }
 // iOS Safari permits touchend/click; keyboard and mouse use keydown/click.
@@ -671,6 +680,13 @@ async function init(){
  const [data]=await Promise.all([fetch('./content.json').then(r=>r.json()),...images.map(img=>img.decode())])
  bindContent(data);resize();setMotion(reduced)
  await route().catch(fail)
+ if(mode==='intro'&&document.documentElement.classList.contains('inviting')){
+   playing=false
+   invite({sound,activate:activateSound,reduced:()=>reduced,start(silent){
+     muted=silent??getMuted()
+     playing=true;last=0;soundLabel();refresh()
+   }})
+ }else document.documentElement.classList.remove('inviting')
  ready=true;labels();$('tune').hidden=!params.has('tune')
  let settleResize
  new ResizeObserver(entries=>{

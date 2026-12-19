@@ -4,7 +4,7 @@ import {smooth} from './camera.js'
 export function mix(mode,level){
  const ocean=mode==='ocean'
  return {
-   tide:ocean?.51*(1-.54*smooth(.1,.55,level))*(1-smooth(1.32,1.91,level)):0,
+   tide:ocean?.30*(1-.54*smooth(.1,.55,level))*(1-smooth(1.32,1.91,level)):0,
    hand:mode==='hello'||(ocean&&level>=1.72)||(mode==='cv'&&level>=1.78)
  }
 }
@@ -32,7 +32,7 @@ export class Sound {
      this.master=ac.createGain()
      this.master.gain.value=0
      this.master.connect(ac.destination)
-     for(const name of ['tiffany','orbit','flight','tide','catch','signal']){
+     for(const name of ['tiffany','orbit','flight','tide','catch']){
        const file=fetch(new URL('../assets/audio/'+name+'.mp3',import.meta.url)).then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()})
          .then(bytes=>ac.decodeAudioData(bytes))
          .catch(e=>{console.warn('Audio unavailable',name,e);return null})
@@ -115,8 +115,6 @@ export class Sound {
      sea.volume=tide
      sea.gain?.gain.setTargetAtTime(tide,this.ac.currentTime,.2)
    }
-   if(mode!=='cv'||hand)this.fade('signal',.05)
-   else if(!this.channels.has('signal')&&level<.25)this.play('signal',.6,.008)
    if(hand&&!this.channels.has('catch'))this.play('catch',.78,.19)
    if(!hand&&(mode!=='cv'&&mode!=='ocean'||level<1.48))this.fade('catch',.34)
  }

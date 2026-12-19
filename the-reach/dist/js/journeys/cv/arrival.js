@@ -62,6 +62,11 @@ export class Resume{
    if(trip<.435)return
    if(this.frame!==scene.frame)this.resize(scene.frame)
    const {ctx,frame:{w,h},canvas}=scene
+   // Once all tiles resolve, use the same single cover draw as the resting page.
+   if(trip>=.98){
+     this.compose(scene,0,false)
+     return
+   }
    const nx=Math.max(12,Math.round(w/Math.min(w/16,h/15,56))),ny=Math.round(nx*h/w)
    if(!this.raster){
      this.raster=[1,2,4,8,16].map(k=>raster(this.pages.cover,nx*k,ny*k,false).canvas)
@@ -93,7 +98,7 @@ export class Resume{
    ctx.imageSmoothingEnabled=true
    if(resolving){
      ctx.save()
-     if(trip<.98)ctx.clip(sharp)
+     ctx.clip(sharp)
      ctx.globalAlpha=1
      ctx.drawImage(this.pages.cover,0,0,w,h)
      ctx.restore()

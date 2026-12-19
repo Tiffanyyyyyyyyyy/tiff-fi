@@ -12,10 +12,30 @@ import {tiltAge,flightPhase} from './cues.js'
 import {Headland,cameraAt} from './terrain.js'
 import {lighthouse} from './tower.js'
 
+// The original sky contains a second, static ribbon in its upper left.
+// Blend in a neighbouring patch of clear sky before lighting and reflection.
+function clearCorner(image){
+ const w=image.width,h=image.height
+ const sky=buffer(w,h),patch=buffer(w*.28,h*.31)
+ sky.drawImage(image,0,0)
+ patch.drawImage(image,-Math.round(w*.33),0)
+ const mask=patch.createLinearGradient(0,0,w*.14,h*.155)
+ mask.addColorStop(0,'#000')
+ mask.addColorStop(.89,'#000')
+ mask.addColorStop(1,'#0000')
+ patch.globalCompositeOperation='destination-in'
+ patch.fillStyle=mask
+ patch.fillRect(0,0,patch.canvas.width,patch.canvas.height)
+ sky.drawImage(patch.canvas,0,0)
+ return sky.canvas
+}
+
 export async function prepare(){
  const grid=fetch(new URL('../../../assets/coast/headland.bin',import.meta.url)).then(r=>r.arrayBuffer())
  const images=['horizon','below','seabed','palm-neon','deep'].map(id=>loadImage(id+'.webp'))
- return new Ocean(...await Promise.all([...images,grid,loadImage("projects.png")]))
+ const assets=await Promise.all([...images,grid,loadImage("projects.png")])
+ assets[0]=clearCorner(assets[0])
+ return new Ocean(...assets)
 }
 
 export class Ocean{
